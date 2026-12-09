@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_COPY } from '../lib/i18n';
+
+const locale = 'root';
+const copy = SITE_COPY[locale];
+---
+
+<BaseLayout locale={locale} title={copy.notFound.title} currentPath="/404/">
+  <main class="dr-page-shell">
+    <section class="dr-content-card dr-not-found">
+      <h1>{copy.notFound.heading}</h1>
+      <p>{copy.notFound.message}</p>
+      <a href="/" class="dr-not-found__btn">{copy.notFound.backHome}</a>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .dr-not-found {
+    max-width: 42rem;
+    margin: 3rem auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .dr-not-found h1 {
+    margin: 0;
+    color: var(--sl-color-white);
+  }
+
+  .dr-not-found p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+  }
+
+  .dr-not-found__btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55rem 1.2rem;
+    border-radius: var(--site-radius);
+    background: var(--sl-color-accent);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>

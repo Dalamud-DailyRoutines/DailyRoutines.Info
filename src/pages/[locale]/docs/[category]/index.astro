@@ -1,0 +1,52 @@
+---
+import CategoryIndex from '../../../../components/CategoryIndex.astro';
+import DocsLayout from '../../../../layouts/DocsLayout.astro';
+import {
+  buildCategoryLink,
+  buildDocsHomeLink,
+  buildHomeLink,
+  getLocalizedText,
+  getSiteDocsIndex
+} from '../../../../lib/docs';
+import { SITE_COPY, type SiteLocale } from '../../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const siteData = await getSiteDocsIndex();
+  const locales: SiteLocale[] = ['ja', 'ko'];
+
+  return locales.flatMap((locale) =>
+    siteData.categories.map((category) => ({
+      params: { locale, category: category.slug },
+      props: { locale, category, siteData }
+    }))
+  );
+}
+
+const { locale, category, siteData } = Astro.props;
+const copy = SITE_COPY[locale];
+const categoryTitle = getLocalizedText(category.titles, locale);
+const categoryDesc = getLocalizedText(category.descriptions, locale);
+const currentPath = buildCategoryLink(locale, category.slug);
+---
+
+<DocsLayout
+  locale={locale}
+  title={categoryTitle}
+  description={categoryDesc}
+  currentPath={currentPath}
+  categories={siteData.categories}
+  activeCategorySlug={category.slug}
+  breadcrumbs={[
+    { label: copy.nav.home, href: buildHomeLink(locale) },
+    { label: copy.docs.overviewTitle, href: buildDocsHomeLink(locale) },
+    { label: categoryTitle }
+  ]}
+  lastUpdated={category.latestUpdate}
+  localePaths={{
+    root: buildCategoryLink('root', category.slug),
+    ja: buildCategoryLink('ja', category.slug),
+    ko: buildCategoryLink('ko', category.slug)
+  }}
+>
+  <CategoryIndex locale={locale} category={category} />
+</DocsLayout>

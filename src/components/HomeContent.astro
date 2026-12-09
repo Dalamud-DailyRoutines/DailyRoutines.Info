@@ -1,14 +1,12 @@
 ---
-import type { SiteLocale } from '../lib/ui';
-import { toRelativePath } from '../lib/relative-url';
-import { SITE_COPY } from '../lib/ui';
 import {
-  buildDocsArticleLink,
-  buildDocsCategoryLink,
-  getSiteData,
-  getLocalizedValue,
+  buildArticleLink,
+  buildCategoryLink,
+  getLocalizedText,
+  getSiteDocsIndex,
   getVisibleArticles
-} from '../../scripts/site-data.mjs';
+} from '../lib/docs';
+import { SITE_COPY, type SiteLocale } from '../lib/i18n';
 
 interface Props {
   locale: SiteLocale;
@@ -16,16 +14,15 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = SITE_COPY[locale];
-const siteData = getSiteData();
+const siteData = await getSiteDocsIndex();
 const changelog = siteData.categories.find((category) => category.slug === 'changelog');
 const latestArticles = getVisibleArticles(changelog?.articles ?? [], locale).slice(0, 8).map((article) => {
-  const translation = article.translations[locale] ?? article.translations.root;
-  const targetPathname = buildDocsArticleLink(locale, 'changelog', article.slug);
+  const translation = article.translations[locale] ?? article.translations.root!;
   return {
     title: translation.title,
     description: translation.description,
     date: article.date,
-    href: toRelativePath(Astro.url.pathname, targetPathname)
+    href: buildArticleLink(locale, 'changelog', article.slug)
   };
 });
 
@@ -48,17 +45,17 @@ const categoryIcons: Record<string, string> = {
 
   <section class="mica-section" aria-labelledby={`home-${locale}-categories`}>
     <div class="section-header">
-      <h2 id={`home-${locale}-categories`}>{copy.sections.categories}</h2>
+      <h2 id={`home-${locale}-categories`}>{copy.home.categories}</h2>
       <div class="header-line" aria-hidden="true"></div>
     </div>
 
     <div class="bento-grid">
       {siteData.categories.map((category) => {
         const visibleArticles = getVisibleArticles(category.articles, locale);
-        const targetPathname = buildDocsCategoryLink(locale, category.slug);
+        const targetHref = buildCategoryLink(locale, category.slug);
         const iconPath = categoryIcons[category.slug] ?? categoryIcons.others;
         return (
-          <a href={toRelativePath(Astro.url.pathname, targetPathname)} class="bento-card">
+          <a href={targetHref} class="bento-card">
             <div class="card-glow" aria-hidden="true"></div>
             <div class="card-spotlight" aria-hidden="true"></div>
             <div class="card-body">
@@ -66,12 +63,12 @@ const categoryIcons: Record<string, string> = {
                 <div class="card-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={iconPath} />
                 </div>
-                <span class="card-badge">{visibleArticles.length} {copy.labels.articleCount}</span>
+                <span class="card-badge">{visibleArticles.length} {copy.home.articleCount}</span>
               </div>
-              <h3 class="card-title">{getLocalizedValue(category.titles, locale)}</h3>
-              <p class="card-desc">{getLocalizedValue(category.descriptions, locale) || copy.labels.noDescription}</p>
+              <h3 class="card-title">{getLocalizedText(category.titles, locale)}</h3>
+              <p class="card-desc">{getLocalizedText(category.descriptions, locale) || copy.home.noDescription}</p>
               <div class="card-footer">
-                <span>{copy.labels.openCategory}</span>
+                <span>{copy.home.openCategory}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-arrow" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <polyline points="12 5 19 12 12 19" />
@@ -86,7 +83,7 @@ const categoryIcons: Record<string, string> = {
 
   <section class="mica-section" aria-labelledby={`home-${locale}-latest`}>
     <div class="section-header">
-      <h2 id={`home-${locale}-latest`}>{copy.sections.latest}</h2>
+      <h2 id={`home-${locale}-latest`}>{copy.home.latest}</h2>
       <div class="header-line" aria-hidden="true"></div>
     </div>
 
@@ -98,7 +95,7 @@ const categoryIcons: Record<string, string> = {
           </div>
           <div class="update-body">
             <h3 class="update-title">{article.title}</h3>
-            <p class="update-desc">{article.description || copy.labels.noDescription}</p>
+            <p class="update-desc">{article.description || copy.home.noDescription}</p>
           </div>
           <div class="update-arrow" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

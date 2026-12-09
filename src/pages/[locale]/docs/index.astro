@@ -1,0 +1,31 @@
+---
+import DocsOverview from '../../../components/DocsOverview.astro';
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import { buildDocsHomeLink, buildHomeLink, getSiteDocsIndex } from '../../../lib/docs';
+import { SITE_COPY, type SiteLocale } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { locale: 'ja' } }, { params: { locale: 'ko' } }];
+}
+
+const locale = Astro.params.locale as SiteLocale;
+const copy = SITE_COPY[locale];
+const siteData = await getSiteDocsIndex();
+const currentPath = buildDocsHomeLink(locale);
+---
+
+<DocsLayout
+  locale={locale}
+  title={copy.docs.overviewTitle}
+  description={copy.docs.overviewDesc}
+  currentPath={currentPath}
+  categories={siteData.categories}
+  breadcrumbs={[
+    { label: copy.nav.home, href: buildHomeLink(locale) },
+    { label: copy.docs.overviewTitle }
+  ]}
+  lastUpdated={siteData.latestUpdate}
+  localePaths={{ root: '/docs/', ja: '/ja/docs/', ko: '/ko/docs/' }}
+>
+  <DocsOverview locale={locale} siteData={siteData} />
+</DocsLayout>

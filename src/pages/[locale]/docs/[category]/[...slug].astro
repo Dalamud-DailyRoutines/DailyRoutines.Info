@@ -1,0 +1,103 @@
+---
+import { render } from 'astro:content';
+import DocsLayout from '../../../../layouts/DocsLayout.astro';
+import {
+  buildArticleLink,
+  buildCategoryLink,
+  buildDocsHomeLink,
+  buildHomeLink,
+  getLocalizedText,
+  getSiteDocsIndex,
+  getVisibleArticles
+} from '../../../../lib/docs';
+import { SITE_COPY, type SiteLocale } from '../../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const siteData = await getSiteDocsIndex();
+  const locales: Array<'ja' | 'ko'> = ['ja', 'ko'];
+  const paths = [];
+
+  for (const locale of locales) {
+    for (const category of siteData.categories) {
+      const visibleArticles = getVisibleArticles(category.articles, locale);
+      for (let index = 0; index < visibleArticles.length; index += 1) {
+        const article = visibleArticles[index];
+        const translation = article.translations[locale];
+        if (!translation) continue;
+
+        const prevArticle = visibleArticles[index - 1];
+        const nextArticle = visibleArticles[index + 1];
+
+        paths.push({
+          params: {
+            locale,
+            category: category.slug,
+            slug: article.slug
+          },
+          props: {
+            locale,
+            siteData,
+            category,
+            article,
+            translation,
+            prev: prevArticle
+              ? {
+                  title: prevArticle.translations[locale]?.title ?? prevArticle.baseName,
+                  href: buildArticleLink(locale, category.slug, prevArticle.slug)
+                }
+              : undefined,
+            next: nextArticle
+              ? {
+                  title: nextArticle.translations[locale]?.title ?? nextArticle.baseName,
+                  href: buildArticleLink(locale, category.slug, nextArticle.slug)
+                }
+              : undefined
+          }
+        });
+      }
+    }
+  }
+
+  return paths;
+}
+
+const { locale, siteData, category, article, translation, prev, next } = Astro.props;
+const { Content, headings } = await render(translation.entry);
+const copy = SITE_COPY[locale];
+const categoryTitle = getLocalizedText(category.titles, locale);
+const currentPath = buildArticleLink(locale, category.slug, article.slug);
+---
+
+<DocsLayout
+  locale={locale}
+  title={translation.title}
+  description={translation.description}
+  currentPath={currentPath}
+  categories={siteData.categories}
+  activeCategorySlug={category.slug}
+  headings={headings}
+  breadcrumbs={[
+    { label: copy.nav.home, href: buildHomeLink(locale) },
+    { label: copy.docs.overviewTitle, href: buildDocsHomeLink(locale) },
+    { label: categoryTitle, href: buildCategoryLink(locale, category.slug) },
+    { label: translation.title }
+  ]}
+  lastUpdated={translation.lastUpdated}
+  tags={translation.tags}
+  prev={prev}
+  next={next}
+  isArticle={true}
+  localePaths={{
+    root: article.translations.root
+      ? buildArticleLink('root', category.slug, article.slug)
+      : buildCategoryLink('root', category.slug),
+    ja: article.translations.ja
+      ? buildArticleLink('ja', category.slug, article.slug)
+      : buildCategoryLink('ja', category.slug),
+    ko: article.translations.ko
+      ? buildArticleLink('ko', category.slug, article.slug)
+      : buildCategoryLink('ko', category.slug)
+  }}
+>
+  <Content />
+</DocsLayout>

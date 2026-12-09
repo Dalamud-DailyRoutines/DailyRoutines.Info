@@ -1,0 +1,124 @@
+---
+import {
+  buildArticleLink,
+  getLocalizedText,
+  getVisibleArticles,
+  type CategoryData
+} from '../lib/docs';
+import { SITE_COPY, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  locale: SiteLocale;
+  category: CategoryData;
+}
+
+const { locale, category } = Astro.props;
+const copy = SITE_COPY[locale];
+const visibleArticles = getVisibleArticles(category.articles, locale);
+const categoryDesc = getLocalizedText(category.descriptions, locale);
+---
+
+<div class="dr-category-index">
+  <section class="dr-category-section">
+    <h2>{copy.docs.introTitle}</h2>
+    <p>{categoryDesc}</p>
+  </section>
+
+  <section class="dr-category-section">
+    <h2>{copy.docs.articleListTitle}</h2>
+    {visibleArticles.length === 0 ? (
+      <p class="dr-category-empty">{copy.docs.emptyCategory}</p>
+    ) : (
+      <div class="dr-article-cards">
+        {visibleArticles.map((article) => {
+          const translation = article.translations[locale] ?? article.translations.root!;
+          const href = buildArticleLink(locale, category.slug, article.slug);
+          return (
+            <a href={href} class="dr-article-card">
+              <div class="dr-article-card__head">
+                <span class="dr-article-card__title">{translation.title}</span>
+                {article.date && <span class="dr-article-card__date">{article.date}</span>}
+              </div>
+              {translation.description && (
+                <p class="dr-article-card__desc">{translation.description}</p>
+              )}
+            </a>
+          );
+        })}
+      </div>
+    )}
+  </section>
+</div>
+
+<style>
+  .dr-category-index {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .dr-category-section h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+    color: var(--sl-color-white);
+  }
+
+  .dr-category-section > p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+  }
+
+  .dr-article-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .dr-article-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--site-radius-lg);
+    border: 1px solid var(--site-line);
+    background: color-mix(in srgb, var(--site-bg-panel-strong) 72%, transparent);
+    text-decoration: none;
+    transition:
+      border-color 0.2s var(--site-ease),
+      transform 0.2s var(--site-ease),
+      background-color 0.2s var(--site-ease);
+  }
+
+  .dr-article-card:hover {
+    border-color: color-mix(in srgb, var(--sl-color-accent) 35%, var(--site-line));
+    background: var(--site-bg-panel-strong);
+    transform: translateY(-2px);
+  }
+
+  .dr-article-card__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .dr-article-card__title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  .dr-article-card__date {
+    flex-shrink: 0;
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .dr-article-card__desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--sl-color-gray-2);
+    line-height: 1.55;
+  }
+</style>

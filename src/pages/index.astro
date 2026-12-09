@@ -1,24 +1,19 @@
 ---
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import HomeContent from '../components/HomeContent.astro';
-import { SITE_COPY } from '../lib/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_COPY } from '../lib/i18n';
 
 const locale = 'root';
 const copy = SITE_COPY[locale];
 ---
 
-<StarlightPage
-  frontmatter={{
-    title: copy.title,
-    head: [{ tag: 'title', content: copy.title }],
-    description: copy.description,
-    template: 'splash',
-    editUrl: false,
-    tableOfContents: false,
-    lastUpdated: false,
-    prev: false,
-    next: false
-  }}
+<BaseLayout
+  locale={locale}
+  description={copy.description}
+  currentPath="/"
+  localePaths={{ root: '/', ja: '/ja/', ko: '/ko/' }}
 >
-  <HomeContent locale={locale} />
-</StarlightPage>
+  <main class="dr-page-shell">
+    <HomeContent locale={locale} />
+  </main>
+</BaseLayout>

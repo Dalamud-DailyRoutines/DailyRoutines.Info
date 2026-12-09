@@ -1,19 +1,18 @@
 import { defineCollection } from 'astro:content';
-import { docsLoader } from '@astrojs/starlight/loaders';
-import { docsSchema } from '@astrojs/starlight/schema';
-
-function createDocsEntryId(entry: string) {
-  const normalizedPath = entry.replace(/\\/g, '/').replace(/\.[^/.]+$/u, '');
-  return normalizedPath.endsWith('/index')
-    ? normalizedPath.slice(0, -'/index'.length)
-    : normalizedPath;
-}
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 export const collections = {
   docs: defineCollection({
-    loader: docsLoader({
-      generateId: ({ entry }) => createDocsEntryId(entry)
+    loader: glob({
+      pattern: '**/*.md',
+      base: './src/content/docs'
     }),
-    schema: docsSchema()
+    schema: z.object({
+      title: z.string().optional(),
+      description: z.string().optional(),
+      tags: z.array(z.string()).optional(),
+      date: z.coerce.date().optional()
+    })
   })
 };

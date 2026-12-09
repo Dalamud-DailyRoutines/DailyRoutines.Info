@@ -1,0 +1,127 @@
+---
+import {
+  buildArticleLink,
+  buildCategoryLink,
+  getLocalizedText,
+  getVisibleArticles,
+  type SiteDocsIndex
+} from '../lib/docs';
+import { SITE_COPY, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  locale: SiteLocale;
+  siteData: SiteDocsIndex;
+}
+
+const { locale, siteData } = Astro.props;
+const copy = SITE_COPY[locale];
+const changelog = siteData.categories.find((item) => item.slug === 'changelog');
+const latestArticles = getVisibleArticles(changelog?.articles ?? [], locale).slice(0, 8);
+---
+
+<div class="dr-docs-overview">
+  <p class="dr-overview-intro">{copy.docs.overviewDesc}</p>
+
+  <section>
+    <h2>{copy.home.categories}</h2>
+    <div class="dr-overview-grid">
+      {siteData.categories.map((category) => {
+        const count = getVisibleArticles(category.articles, locale).length;
+        return (
+          <a href={buildCategoryLink(locale, category.slug)} class="dr-overview-card">
+            <div class="dr-overview-card__top">
+              <strong>{getLocalizedText(category.titles, locale)}</strong>
+              <span>{count} {copy.home.articleCount}</span>
+            </div>
+            <p>{getLocalizedText(category.descriptions, locale)}</p>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <section>
+    <h2>{copy.home.latest}</h2>
+    <ul class="dr-overview-list">
+      {latestArticles.map((article) => {
+        const translation = article.translations[locale] ?? article.translations.root!;
+        return (
+          <li>
+            <a href={buildArticleLink(locale, 'changelog', article.slug)}>
+              {translation.title}
+            </a>
+            {article.date && <span> · {article.date}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</div>
+
+<style>
+  .dr-docs-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .dr-overview-intro {
+    margin: 0;
+  }
+
+  .dr-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .dr-overview-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--site-radius-lg);
+    border: 1px solid var(--site-line);
+    background: color-mix(in srgb, var(--site-bg-panel-strong) 75%, transparent);
+    text-decoration: none;
+    transition:
+      border-color 0.2s var(--site-ease),
+      transform 0.2s var(--site-ease);
+  }
+
+  .dr-overview-card:hover {
+    border-color: color-mix(in srgb, var(--sl-color-accent) 35%, var(--site-line));
+    transform: translateY(-2px);
+  }
+
+  .dr-overview-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--sl-color-white);
+  }
+
+  .dr-overview-card__top span {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-accent);
+    font-weight: 600;
+  }
+
+  .dr-overview-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .dr-overview-list span {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  @media (max-width: 720px) {
+    .dr-overview-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

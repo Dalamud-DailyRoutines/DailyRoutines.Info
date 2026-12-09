@@ -1,0 +1,81 @@
+---
+import { LOCALES, SITE_COPY, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  locale: SiteLocale;
+  currentPath: string;
+  localePaths?: Partial<Record<SiteLocale, string>>;
+}
+
+const { locale, currentPath, localePaths } = Astro.props;
+const copy = SITE_COPY[locale].language;
+
+function buildFallbackLocalizedPath(pathname: string, targetLocale: SiteLocale): string {
+  const segments = pathname.split('/').filter(Boolean);
+  const stripped = segments[0] === 'ja' || segments[0] === 'ko' ? segments.slice(1) : segments;
+  const targetSegments = targetLocale === 'root' ? stripped : [targetLocale, ...stripped];
+  return targetSegments.length > 0 ? `/${targetSegments.join('/')}/` : '/';
+}
+---
+
+<label class="dr-lang-wrap">
+  <span class="sr-only">{copy.label}</span>
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="m5 8 6 6" />
+    <path d="m4 14 6-6 2-3" />
+    <path d="M2 5h12" />
+    <path d="M7 2h1" />
+    <path d="m22 22-5-10-5 10" />
+    <path d="M14 18h6" />
+  </svg>
+  <select class="dr-lang-select" aria-label={copy.label} data-lang-select>
+    {LOCALES.map((item) => {
+      const targetHref = localePaths?.[item.key] ?? buildFallbackLocalizedPath(currentPath, item.key);
+      return (
+        <option value={targetHref} selected={item.key === locale}>
+          {item.label}
+        </option>
+      );
+    })}
+  </select>
+</label>
+
+<script>
+  const selects = document.querySelectorAll<HTMLSelectElement>('[data-lang-select]');
+  for (const select of selects) {
+    select.addEventListener('change', () => {
+      if (select.value) {
+        window.location.assign(select.value);
+      }
+    });
+  }
+</script>
+
+<style>
+  .dr-lang-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 0.55rem;
+    height: 2.15rem;
+    border-radius: var(--site-radius);
+    border: 1px solid var(--site-line);
+    background: color-mix(in srgb, var(--site-bg-panel) 65%, transparent);
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+  }
+
+  .dr-lang-select {
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-white);
+    font: inherit;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .dr-lang-select option {
+    background: var(--sl-color-black);
+    color: var(--sl-color-white);
+  }
+</style>

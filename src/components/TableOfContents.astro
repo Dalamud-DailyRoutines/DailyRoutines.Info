@@ -1,0 +1,44 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { SITE_COPY, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  locale: SiteLocale;
+  headings: MarkdownHeading[];
+  variant: 'desktop' | 'mobile';
+}
+
+const { locale, headings, variant } = Astro.props;
+const copy = SITE_COPY[locale].docs;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+---
+
+{tocHeadings.length > 0 && (
+  variant === 'desktop' ? (
+    <aside class="dr-toc dr-toc--desktop" aria-label={copy.onThisPage}>
+      <h2 class="dr-toc__title">{copy.onThisPage}</h2>
+      <ul>
+        {tocHeadings.map((heading) => (
+          <li>
+            <a href={`#${heading.slug}`} data-depth={heading.depth}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  ) : (
+    <details class="dr-toc dr-toc--mobile">
+      <summary>{copy.onThisPage}</summary>
+      <ul>
+        {tocHeadings.map((heading) => (
+          <li>
+            <a href={`#${heading.slug}`} data-depth={heading.depth}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+)}

@@ -1,0 +1,62 @@
+---
+import Header from '../components/Header.astro';
+import { getLocaleConfig, SITE_COPY, type SiteLocale } from '../lib/i18n';
+import '../styles/global.css';
+import '../styles/article.css';
+
+interface Props {
+  locale: SiteLocale;
+  title?: string;
+  description?: string;
+  currentPath: string;
+  hasSidebar?: boolean;
+  localePaths?: Partial<Record<SiteLocale, string>>;
+}
+
+const {
+  locale,
+  title,
+  description,
+  currentPath,
+  hasSidebar = false,
+  localePaths
+} = Astro.props;
+
+const localeConfig = getLocaleConfig(locale);
+const copy = SITE_COPY[locale];
+const pageTitle = title ? `${title} | ${copy.title}` : copy.title;
+const pageDescription = description || copy.description;
+---
+
+<!doctype html>
+<html lang={localeConfig.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" href="/assets/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('dr-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : prefersDark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <Header
+      locale={locale}
+      currentPath={currentPath}
+      hasSidebar={hasSidebar}
+      localePaths={localePaths}
+    />
+    <slot />
+  </body>
+</html>
