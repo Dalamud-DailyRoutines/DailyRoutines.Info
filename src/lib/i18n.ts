@@ -269,7 +269,7 @@ export const SITE_COPY: Record<SiteLocale, SiteUiCopy> = {
     },
     home: {
       heroTitle: 'Daily Routines',
-      heroSubtitle: '开箱即用、高性能且涵盖 300+ 自动化与易用性模块 Dalamud 插件。',
+      heroSubtitle: '开箱即用、高性能、涵盖近 400 个易用性改动与自动化模块的 Dalamud 插件。',
       freeLine: '完全免费 · 无任何付费功能 · 谨防倒卖受骗',
       copyBtn: '复制',
       copiedBtn: '已复制',
