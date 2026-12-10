@@ -1,6 +1,11 @@
 {
   "authors": [
     {
+      "name": "AtmoOmen",
+      "github": "https://github.com/AtmoOmen",
+      "support": "https://afdian.com/a/AtmoOmen"
+    },
+    {
       "name": "那年雪落",
       "github": "https://github.com/TheDeathDragon",
       "support": "https://github.com/TheDeathDragon"
@@ -9,11 +14,6 @@
       "name": "逆光",
       "github": "https://github.com/NiGuangOwO",
       "support": "https://afdian.com/a/NiGuangOwO"
-    },
-    {
-      "name": "AtmoOmen",
-      "github": "https://github.com/AtmoOmen",
-      "support": "https://afdian.com/a/AtmoOmen"
     },
     {
       "name": "Cindy-Master",

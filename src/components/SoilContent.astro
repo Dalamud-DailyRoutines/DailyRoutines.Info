@@ -1,0 +1,608 @@
+---
+import { SOIL_COPY } from '../lib/soil-copy';
+
+const featureIcons: Record<string, string> = {
+  ci: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>',
+  windows: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
+  server: '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
+  unlock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  sparkles: '<path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.4l-1.9-5.8L4 10.7l6.1-1.9L12 3z"/>'
+};
+---
+
+<div
+  class="soil-page not-content"
+  data-soil-root
+  data-download-toast={SOIL_COPY.hero.downloadToast}
+  data-fallback-sub={SOIL_COPY.hero.downloadSubFallback}
+  data-changelog-empty={SOIL_COPY.hero.changelogEmpty}
+>
+  <!-- 开放式 Hero -->
+  <section class="soil-hero">
+    <div class="soil-hero__head">
+      <div class="soil-hero__brand">
+        <img src="/assets/home/soil-logo.png" alt="XIVLauncherCN (Soil)" width="60" height="60" class="soil-hero__logo" />
+        <div>
+          <h1 class="soil-hero__title">{SOIL_COPY.title}</h1>
+          <p class="soil-hero__subtitle">{SOIL_COPY.subtitle}</p>
+        </div>
+      </div>
+
+      <div class="soil-meta-row">
+        {SOIL_COPY.envTags.map((tag) => (
+          <span class="soil-tag">{tag}</span>
+        ))}
+        <span class="soil-free-line">{SOIL_COPY.freeLine}</span>
+      </div>
+
+      <div class="soil-actions-bar">
+        <a href="/api/soil/download" class="soil-btn soil-btn--primary" data-soil-download>
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" x2="12" y1="15" y2="3" />
+          </svg>
+          <span data-soil-download-title>{SOIL_COPY.hero.downloadLabel}</span>
+        </a>
+
+        <a
+          href="https://github.com/AtmoOmen/FFXIVQuickLauncher/releases/latest"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="soil-btn soil-btn--ghost"
+        >
+          {SOIL_COPY.hero.releasesFallbackLabel} ↗
+        </a>
+
+        <a
+          href="https://github.com/AtmoOmen/FFXIVQuickLauncher"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="soil-btn soil-btn--ghost"
+        >
+          {SOIL_COPY.hero.sourceLabel} ↗
+        </a>
+
+        <span class="soil-release-meta" data-soil-meta aria-live="polite">
+          <span class="dr-skeleton" style="width: 10rem; height: 0.9rem;"></span>
+        </span>
+      </div>
+
+      <details class="soil-changelog-disclosure">
+        <summary>{SOIL_COPY.hero.changelogSummary}</summary>
+        <pre class="soil-changelog-body" data-soil-changelog>{SOIL_COPY.hero.changelogLoading}</pre>
+      </details>
+    </div>
+
+    <button
+      type="button"
+      class="soil-showcase"
+      data-soil-lightbox-trigger
+      data-src="/assets/home/soil-screenshot.webp"
+      data-alt={SOIL_COPY.screenshotAlt}
+      aria-label={SOIL_COPY.screenshotAlt}
+    >
+      <img
+        src="/assets/home/soil-screenshot.webp"
+        alt={SOIL_COPY.screenshotAlt}
+        loading="eager"
+        decoding="async"
+      />
+    </button>
+  </section>
+
+  <!-- 六大特性细线网格 -->
+  <section class="soil-section" aria-labelledby="soil-features-heading">
+    <div class="soil-section-head">
+      <h2 id="soil-features-heading">{SOIL_COPY.featuresHeading}</h2>
+      <div class="soil-section-line" aria-hidden="true"></div>
+    </div>
+
+    <div class="soil-features-grid">
+      {SOIL_COPY.features.map((item) => (
+        <article class="soil-feature-item">
+          <div class="soil-feature-item__head">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={featureIcons[item.icon]} />
+            <h3>{item.title}</h3>
+          </div>
+          <p>{item.desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 环境要求与防云同步提示 -->
+  <section id="requirements" class="soil-section" aria-labelledby="soil-req-heading">
+    <div class="soil-section-head">
+      <h2 id="soil-req-heading">{SOIL_COPY.requirements.heading}</h2>
+      <div class="soil-section-line" aria-hidden="true"></div>
+    </div>
+
+    <div class="soil-req-grid">
+      <div class="soil-req-note">
+        <h3>{SOIL_COPY.requirements.systemTitle}</h3>
+        <p>{SOIL_COPY.requirements.systemBody}</p>
+      </div>
+      <div class="soil-req-note soil-req-note--warn">
+        <h3>{SOIL_COPY.requirements.syncTitle}</h3>
+        <p>{SOIL_COPY.requirements.syncBody}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 开源生态四仓库 -->
+  <section class="soil-section" aria-labelledby="soil-eco-heading">
+    <div class="soil-section-head">
+      <h2 id="soil-eco-heading">{SOIL_COPY.ecosystem.heading}</h2>
+      <div class="soil-section-line" aria-hidden="true"></div>
+    </div>
+
+    <div class="soil-eco-grid">
+      {SOIL_COPY.ecosystem.repos.map((repo) => (
+        <a href={repo.url} target="_blank" rel="noopener noreferrer" class="soil-eco-card">
+          <span class="soil-eco-card__name">{repo.name} ↗</span>
+          <span class="soil-eco-card__role">{repo.role}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 鸣谢与免责声明 -->
+  <footer class="soil-footer">
+    <div class="soil-footer__thanks">
+      <span>{SOIL_COPY.credits.thanksLine}</span>
+      <a href={SOIL_COPY.credits.jetbrainsUrl} target="_blank" rel="noopener noreferrer">JetBrains OSS ↗</a>
+    </div>
+    <div class="soil-footer__disclaimer">{SOIL_COPY.credits.disclaimer}</div>
+  </footer>
+
+  <dialog class="dr-lightbox" data-soil-lightbox>
+    <img src="" alt="" data-soil-lightbox-img />
+    <div class="dr-lightbox__bar">
+      <span data-soil-lightbox-caption></span>
+      <button type="button" class="dr-lightbox__close" data-soil-lightbox-close>Esc</button>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import { showToast } from '../lib/site-ui';
+
+  const root = document.querySelector<HTMLElement>('[data-soil-root]');
+  if (root) {
+    const downloadBtn = root.querySelector<HTMLAnchorElement>('[data-soil-download]');
+    const downloadTitle = root.querySelector<HTMLElement>('[data-soil-download-title]');
+    const metaEl = root.querySelector<HTMLElement>('[data-soil-meta]');
+    const changelogEl = root.querySelector<HTMLElement>('[data-soil-changelog]');
+
+    downloadBtn?.addEventListener('click', () => {
+      showToast({
+        message: root.dataset.downloadToast ?? '已开始下载最新版安装包',
+        tone: 'success'
+      });
+    });
+
+    void fetch('/api/soil/latest')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('HTTP error'))))
+      .then((data: {
+        ok?: boolean;
+        tagName?: string;
+        publishedAt?: string;
+        body?: string;
+        asset?: { name?: string; size?: number } | null;
+      }) => {
+        if (!data.ok || !data.tagName) {
+          throw new Error('Invalid release payload');
+        }
+
+        const sizeMb =
+          data.asset?.size && data.asset.size > 0
+            ? `${(data.asset.size / (1024 * 1024)).toFixed(1)} MB`
+            : '';
+
+        if (downloadTitle) {
+          downloadTitle.textContent = sizeMb
+            ? `下载 ${data.tagName} · ${sizeMb}`
+            : `下载 ${data.tagName}`;
+        }
+
+        const dateStr = data.publishedAt ? data.publishedAt.slice(0, 10) : '';
+        const parts = [data.asset?.name, dateStr].filter(Boolean);
+
+        if (metaEl) {
+          metaEl.textContent = parts.join(' · ');
+        }
+
+        if (changelogEl) {
+          changelogEl.textContent =
+            data.body?.trim() || (root.dataset.changelogEmpty ?? '暂无更新说明');
+        }
+      })
+      .catch(() => {
+        if (metaEl) {
+          metaEl.textContent = root.dataset.fallbackSub ?? '';
+        }
+        if (changelogEl) {
+          changelogEl.textContent = root.dataset.changelogEmpty ?? '';
+        }
+      });
+
+    const trigger = root.querySelector<HTMLElement>('[data-soil-lightbox-trigger]');
+    const lightbox = root.querySelector<HTMLDialogElement>('[data-soil-lightbox]');
+    const lightboxImg = root.querySelector<HTMLImageElement>('[data-soil-lightbox-img]');
+    const lightboxCaption = root.querySelector<HTMLElement>('[data-soil-lightbox-caption]');
+    const lightboxClose = root.querySelector<HTMLButtonElement>('[data-soil-lightbox-close]');
+
+    trigger?.addEventListener('click', () => {
+      if (!lightbox || !lightboxImg) return;
+      lightboxImg.src = trigger.dataset.src ?? '';
+      lightboxImg.alt = trigger.dataset.alt ?? '';
+      if (lightboxCaption) {
+        lightboxCaption.textContent = trigger.dataset.alt ?? '';
+      }
+      lightbox.showModal();
+    });
+
+    lightboxClose?.addEventListener('click', () => lightbox?.close());
+    lightbox?.addEventListener('click', (event) => {
+      if (event.target === lightbox) {
+        lightbox.close();
+      }
+    });
+  }
+</script>
+
+<style>
+  .soil-page {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.4rem, 4.5vw, 3.6rem);
+  }
+
+  /* ============================================================
+     开放式 Hero
+     ============================================================ */
+
+  .soil-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+    padding-top: clamp(0.5rem, 2vw, 1.5rem);
+  }
+
+  .soil-hero__head {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .soil-hero__brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .soil-hero__logo {
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 14px;
+    object-fit: cover;
+    box-shadow: var(--site-shadow);
+    flex-shrink: 0;
+  }
+
+  .soil-hero__title {
+    margin: 0;
+    font-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.55rem);
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--sl-color-white);
+  }
+
+  .soil-hero__subtitle {
+    margin: 0.25rem 0 0;
+    font-size: clamp(0.95rem, 0.92rem + 0.18vw, 1.05rem);
+    color: var(--sl-color-gray-2);
+  }
+
+  .soil-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.75rem;
+  }
+
+  .soil-tag {
+    padding: 0.16rem 0.56rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 26%, var(--site-line));
+    background: color-mix(in srgb, var(--sl-color-accent) 9%, transparent);
+    color: var(--sl-color-accent);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .soil-free-line {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .soil-actions-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .soil-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.54rem 1rem;
+    border-radius: var(--site-radius);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 0.2s var(--site-ease), border-color 0.2s var(--site-ease);
+  }
+
+  .soil-btn--primary {
+    background: var(--sl-color-accent);
+    color: #fff;
+  }
+
+  :global(:root[data-theme='dark']) .soil-btn--primary {
+    color: #1c1102;
+  }
+
+  .soil-btn--primary:hover {
+    background: var(--sl-color-accent-high);
+    color: #fff;
+  }
+
+  :global(:root[data-theme='dark']) .soil-btn--primary:hover {
+    color: #1c1102;
+  }
+
+  .soil-btn--ghost {
+    background: var(--site-bg-panel);
+    border-color: var(--site-line);
+    color: var(--sl-color-white);
+  }
+
+  .soil-btn--ghost:hover {
+    border-color: var(--site-line-strong);
+    background: var(--site-bg-panel-strong);
+  }
+
+  .soil-release-meta {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .soil-changelog-disclosure summary {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--site-link);
+    cursor: pointer;
+  }
+
+  .soil-changelog-body {
+    margin: 0.55rem 0 0;
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--site-radius);
+    border: 1px solid var(--site-line);
+    background: var(--site-bg-panel);
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 15rem;
+    overflow-y: auto;
+    color: var(--sl-color-gray-1);
+  }
+
+  .soil-showcase {
+    display: block;
+    padding: 0;
+    width: 100%;
+    border-radius: var(--site-radius-xl);
+    border: 1px solid var(--site-line-strong);
+    background: var(--site-bg-panel-strong);
+    box-shadow: var(--site-shadow-strong);
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: transform 0.25s var(--site-ease), box-shadow 0.25s var(--site-ease);
+  }
+
+  .soil-showcase:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--site-shadow-hover);
+  }
+
+  .soil-showcase img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ============================================================
+     Sections
+     ============================================================ */
+
+  .soil-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+
+  .soil-section-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .soil-section-head h2 {
+    margin: 0;
+    font-size: clamp(1.18rem, 1.05rem + 0.5vw, 1.45rem);
+    font-weight: 700;
+    color: var(--sl-color-white);
+    white-space: nowrap;
+  }
+
+  .soil-section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--site-line);
+  }
+
+  .soil-features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--site-line);
+    border-left: 1px solid var(--site-line);
+  }
+
+  .soil-feature-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.15rem 1.2rem;
+    border-right: 1px solid var(--site-line);
+    border-bottom: 1px solid var(--site-line);
+  }
+
+  .soil-feature-item__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sl-color-accent);
+  }
+
+  .soil-feature-item__head h3 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .soil-feature-item p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+  }
+
+  .soil-req-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .soil-req-note {
+    padding: 0.85rem 1rem;
+    border-left: 2px solid var(--sl-color-accent);
+    background: color-mix(in srgb, var(--sl-color-accent) 6%, transparent);
+    border-radius: 0 var(--site-radius) var(--site-radius) 0;
+  }
+
+  .soil-req-note--warn {
+    border-left-color: #d97706;
+    background: color-mix(in srgb, #d97706 7%, transparent);
+  }
+
+  .soil-req-note h3 {
+    margin: 0 0 0.3rem;
+    font-size: 0.94rem;
+    color: var(--sl-color-white);
+  }
+
+  .soil-req-note p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+  }
+
+  .soil-eco-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .soil-eco-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--site-radius-lg);
+    border: 1px solid var(--site-line);
+    background: var(--site-bg-panel);
+    text-decoration: none;
+    transition: border-color 0.2s var(--site-ease), transform 0.2s var(--site-ease);
+  }
+
+  .soil-eco-card:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--sl-color-accent) 36%, var(--site-line));
+  }
+
+  .soil-eco-card__name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .soil-eco-card__role {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .soil-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--site-line);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .soil-footer__thanks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .soil-footer__thanks a {
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .soil-features-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .soil-eco-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .soil-features-grid,
+    .soil-req-grid,
+    .soil-eco-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

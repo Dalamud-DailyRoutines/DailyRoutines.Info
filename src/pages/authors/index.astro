@@ -1,0 +1,21 @@
+---
+import AuthorsContent from '../../components/AuthorsContent.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_COPY } from '../../lib/i18n';
+
+const locale = 'root';
+const copy = SITE_COPY[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  product="dr"
+  title={copy.authors.title}
+  description={copy.authors.subtitle}
+  currentPath="/authors/"
+  localePaths={{ root: '/authors/', ja: '/ja/authors/', ko: '/ko/authors/' }}
+>
+  <main class="dr-page-shell">
+    <AuthorsContent locale={locale} />
+  </main>
+</BaseLayout>

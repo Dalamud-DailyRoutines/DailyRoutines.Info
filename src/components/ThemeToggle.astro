@@ -6,15 +6,18 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const copy = SITE_COPY[locale].theme;
+const copy = SITE_COPY[locale];
 ---
 
 <button
   type="button"
   class="dr-icon-btn dr-theme-toggle"
   data-theme-toggle
-  aria-label={copy.label}
-  title={copy.label}
+  data-msg-light={copy.toast.themeSwitchedLight}
+  data-msg-dark={copy.toast.themeSwitchedDark}
+  data-undo-label={copy.toast.undo}
+  aria-label={copy.theme.label}
+  title={copy.theme.label}
 >
   <svg class="dr-theme-icon dr-theme-icon--sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <circle cx="12" cy="12" r="4" />
@@ -26,16 +29,17 @@ const copy = SITE_COPY[locale].theme;
 </button>
 
 <script>
+  import { applyTheme } from '../lib/site-ui';
+
   const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   btn?.addEventListener('click', () => {
     const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
     const next = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem('dr-theme', next);
-    } catch {
-      // ignored
-    }
+    applyTheme(next, {
+      withUndo: true,
+      undoLabel: btn.dataset.undoLabel ?? '撤销',
+      message: next === 'dark' ? (btn.dataset.msgDark ?? '') : (btn.dataset.msgLight ?? '')
+    });
   });
 </script>
 

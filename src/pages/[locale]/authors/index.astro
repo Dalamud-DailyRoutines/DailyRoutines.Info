@@ -1,0 +1,26 @@
+---
+import AuthorsContent from '../../../components/AuthorsContent.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { SITE_COPY, type SiteLocale } from '../../../lib/i18n';
+
+export function getStaticPaths() {
+  return [{ params: { locale: 'ja' } }, { params: { locale: 'ko' } }];
+}
+
+const locale = Astro.params.locale as SiteLocale;
+const copy = SITE_COPY[locale];
+const currentPath = `/${locale}/authors/`;
+---
+
+<BaseLayout
+  locale={locale}
+  product="dr"
+  title={copy.authors.title}
+  description={copy.authors.subtitle}
+  currentPath={currentPath}
+  localePaths={{ root: '/authors/', ja: '/ja/authors/', ko: '/ko/authors/' }}
+>
+  <main class="dr-page-shell">
+    <AuthorsContent locale={locale} />
+  </main>
+</BaseLayout>

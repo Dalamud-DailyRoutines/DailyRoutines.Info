@@ -206,6 +206,14 @@ export function buildHomeLink(locale: SiteLocale): string {
   return locale === 'root' ? '/' : `/${locale}/`;
 }
 
+export function buildAuthorsLink(locale: SiteLocale): string {
+  return locale === 'root' ? '/authors/' : `/${locale}/authors/`;
+}
+
+export function buildSoilLink(): string {
+  return '/soil/';
+}
+
 export function buildDocsHomeLink(locale: SiteLocale): string {
   return locale === 'root' ? '/docs/' : `/${locale}/docs/`;
 }

@@ -1,8 +1,10 @@
 ---
+import { AUTHORS_COUNT, AUTHORS_LIST } from '../lib/authors';
 import {
   buildArticleLink,
+  buildAuthorsLink,
   buildCategoryLink,
-  getLocalizedText,
+  buildDocsHomeLink,
   getSiteDocsIndex,
   getVisibleArticles
 } from '../lib/docs';
@@ -16,818 +18,751 @@ const { locale } = Astro.props;
 const copy = SITE_COPY[locale];
 const siteData = await getSiteDocsIndex();
 const changelog = siteData.categories.find((category) => category.slug === 'changelog');
-const latestArticles = getVisibleArticles(changelog?.articles ?? [], locale).slice(0, 8).map((article) => {
-  const translation = article.translations[locale] ?? article.translations.root!;
-  return {
-    title: translation.title,
-    description: translation.description,
-    date: article.date,
-    href: buildArticleLink(locale, 'changelog', article.slug)
-  };
-});
+const latestArticles = getVisibleArticles(changelog?.articles ?? [], locale)
+  .slice(0, 5)
+  .map((article) => {
+    const translation = article.translations[locale] ?? article.translations.root!;
+    return {
+      title: translation.title,
+      date: article.date,
+      href: buildArticleLink(locale, 'changelog', article.slug)
+    };
+  });
 
-const categoryIcons: Record<string, string> = {
-  changelog: '<path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/>',
-  faq: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7v.5"/><line x1="12" y1="17" x2="12" y2="17"/>',
-  development: '<polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/><line x1="14" y1="6" x2="10" y2="18"/>',
-  others: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
-};
+const docsHref = buildDocsHomeLink(locale);
+const changelogHref = buildCategoryLink(locale, 'changelog');
+const authorsHref = buildAuthorsLink(locale);
+const previewAuthors = AUTHORS_LIST.slice(0, 8);
+const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
 ---
 
-<div class="home-content mica-home not-content">
-  <section class="hero">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="hero-body">
-      <h1 class="hero-title">{copy.title}</h1>
-      <p class="hero-desc">{copy.description}</p>
-    </div>
-  </section>
-
-  <section class="mica-section" aria-labelledby={`home-${locale}-categories`}>
-    <div class="section-header">
-      <h2 id={`home-${locale}-categories`}>{copy.home.categories}</h2>
-      <div class="header-line" aria-hidden="true"></div>
-    </div>
-
-    <div class="bento-grid">
-      {siteData.categories.map((category) => {
-        const visibleArticles = getVisibleArticles(category.articles, locale);
-        const targetHref = buildCategoryLink(locale, category.slug);
-        const iconPath = categoryIcons[category.slug] ?? categoryIcons.others;
-        return (
-          <a href={targetHref} class="bento-card">
-            <div class="card-glow" aria-hidden="true"></div>
-            <div class="card-spotlight" aria-hidden="true"></div>
-            <div class="card-body">
-              <div class="card-top">
-                <div class="card-icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={iconPath} />
-                </div>
-                <span class="card-badge">{visibleArticles.length} {copy.home.articleCount}</span>
-              </div>
-              <h3 class="card-title">{getLocalizedText(category.titles, locale)}</h3>
-              <p class="card-desc">{getLocalizedText(category.descriptions, locale) || copy.home.noDescription}</p>
-              <div class="card-footer">
-                <span>{copy.home.openCategory}</span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-arrow" aria-hidden="true">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
-              </div>
+<div
+  class="dr-home not-content"
+  data-dr-home
+  data-copied-msg={copy.toast.copiedRepo}
+  data-copy-failed-msg={copy.toast.copyFailed}
+  data-copied-label={copy.home.copiedBtn}
+  data-copy-label={copy.home.copyBtn}
+  data-ver-label={copy.home.metaVersionLabel}
+  data-api-label={copy.home.metaApiLabel}
+  data-fallback-meta={copy.home.metaFallback}
+>
+  <!-- 开放式 Hero -->
+  <section class="dr-hero">
+    <div class="dr-hero__head">
+      <div class="dr-hero__brand">
+        <img src="/assets/home/dr-icon.png" alt="Daily Routines" width="52" height="52" class="dr-hero__icon" />
+        <div class="dr-hero__titles">
+          <div class="dr-hero__title-row">
+            <h1 class="dr-hero__title">{copy.home.heroTitle}</h1>
+            <div class="dr-meta-inline" data-dr-meta-bar aria-live="polite">
+              <span class="dr-skeleton" style="width: 7.5rem; height: 1.35rem; border-radius: 9999px;"></span>
             </div>
-          </a>
-        );
-      })}
+          </div>
+          <p class="dr-hero__subtitle">{copy.home.heroSubtitle}</p>
+        </div>
+      </div>
+
+      <!-- 极简命令行风格复制条 -->
+      <div class="dr-repo-bar">
+        <code class="dr-repo-bar__url">{REPO_URL}</code>
+        <button type="button" class="dr-repo-bar__copy" data-copy-repo>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span data-copy-repo-text>{copy.home.copyBtn}</span>
+        </button>
+      </div>
+
+      <div class="dr-hero__subrow">
+        <nav class="dr-hero__links" aria-label="Quick links">
+          <a href="#install">{copy.home.installCta}</a>
+          <span aria-hidden="true">·</span>
+          <a href={docsHref}>{copy.home.docsCta}</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://discord.gg/dailyroutines" target="_blank" rel="noopener noreferrer">{copy.home.discordCta} ↗</a>
+        </nav>
+        <span class="dr-hero__free">{copy.home.freeLine}</span>
+      </div>
     </div>
+
+    <button
+      type="button"
+      class="dr-showcase"
+      data-lightbox-trigger
+      data-lightbox-src="/assets/home/dr-modules.webp"
+      data-lightbox-alt={copy.home.previewAlt}
+      aria-label={copy.home.previewAlt}
+    >
+      <img
+        src="/assets/home/dr-modules.webp"
+        alt={copy.home.previewAlt}
+        loading="eager"
+        decoding="async"
+      />
+    </button>
   </section>
 
-  <section class="mica-section" aria-labelledby={`home-${locale}-latest`}>
-    <div class="section-header">
-      <h2 id={`home-${locale}-latest`}>{copy.home.latest}</h2>
-      <div class="header-line" aria-hidden="true"></div>
+  <!-- 安装与 7.0 免费在线验证 -->
+  <section id="install" class="dr-section" aria-labelledby={`dr-install-${locale}`}>
+    <div class="dr-section-head">
+      <h2 id={`dr-install-${locale}`}>{copy.home.installHeading}</h2>
+      <div class="dr-section-line" aria-hidden="true"></div>
     </div>
 
-    <div class="updates-list">
+    <ol class="dr-steps-strip">
+      {copy.home.steps.map((step, index) => (
+        <li class="dr-step-item">
+          <span class="dr-step-item__num">0{index + 1}</span>
+          <h3>{step.title}</h3>
+          <p>{step.desc}</p>
+          {index === 0 && (
+            <button type="button" class="dr-inline-action" data-copy-repo>
+              {copy.home.copyBtn}
+            </button>
+          )}
+          {index === 3 && (
+            <a
+              href="https://discord.gg/dailyroutines"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dr-inline-action"
+            >
+              {copy.home.discordVerifyBtn} ↗
+            </a>
+          )}
+        </li>
+      ))}
+    </ol>
+
+    <p class="dr-verify-note">{copy.home.verifyNote}</p>
+  </section>
+
+  <!-- 最近更新 -->
+  <section class="dr-section" aria-labelledby={`dr-latest-${locale}`}>
+    <div class="dr-section-head">
+      <h2 id={`dr-latest-${locale}`}>{copy.home.latest}</h2>
+      <div class="dr-section-line" aria-hidden="true"></div>
+      <a href={changelogHref} class="dr-section-link">{copy.home.viewAllChangelog} →</a>
+    </div>
+
+    <div class="dr-updates-list">
       {latestArticles.map((article) => (
-        <a href={article.href} class="update-row">
-          <div class="update-date">
-            <span class="date-text">{article.date}</span>
-          </div>
-          <div class="update-body">
-            <h3 class="update-title">{article.title}</h3>
-            <p class="update-desc">{article.description || copy.home.noDescription}</p>
-          </div>
-          <div class="update-arrow" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </div>
+        <a href={article.href} class="dr-update-row">
+          <span class="dr-update-date">{article.date}</span>
+          <span class="dr-update-title">{article.title}</span>
+          <span class="dr-update-arrow" aria-hidden="true">→</span>
         </a>
       ))}
     </div>
   </section>
+
+  <!-- 开发者与社区横条 -->
+  <section class="dr-footer-band" aria-label={copy.home.authorsLabel}>
+    <a href={authorsHref} class="dr-authors-strip">
+      <span class="dr-avatar-stack" aria-hidden="true">
+        {previewAuthors.map((author) => (
+          <span class="dr-avatar-chip" title={author.name}>
+            <img
+              src={author.avatarUrl}
+              alt={author.name}
+              width="32"
+              height="32"
+              loading="lazy"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
+            />
+            <span class="dr-avatar-fallback" style="display:none">{author.initials}</span>
+          </span>
+        ))}
+      </span>
+      <span class="dr-authors-strip__text">
+        <strong>{AUTHORS_COUNT}</strong> {copy.home.authorsLabel} · {copy.home.authorsCta} →
+      </span>
+    </a>
+
+    <div class="dr-community-links">
+      <a href="https://explore.transifex.com/dailyroutines/dailyroutines/" target="_blank" rel="noopener noreferrer">
+        {copy.home.transifexLabel} ↗
+      </a>
+      <a href="https://discord.gg/dailyroutines" target="_blank" rel="noopener noreferrer">
+        {copy.home.discordLabel} ↗
+      </a>
+      <a href="https://github.com/Dalamud-DailyRoutines" target="_blank" rel="noopener noreferrer">
+        {copy.home.githubLabel} ↗
+      </a>
+    </div>
+  </section>
+
+  <footer class="dr-disclaimer">{copy.home.disclaimer}</footer>
+
+  <dialog class="dr-lightbox" data-lightbox-dialog>
+    <img src="" alt="" data-lightbox-img />
+    <div class="dr-lightbox__bar">
+      <span data-lightbox-caption></span>
+      <button type="button" class="dr-lightbox__close" data-lightbox-close>Esc</button>
+    </div>
+  </dialog>
 </div>
 
 <script>
-  const cards = document.querySelectorAll<HTMLElement>('.bento-card');
+  import { copyToClipboard, showToast } from '../lib/site-ui';
 
-  for (const card of cards) {
-    let frameId = 0;
+  const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
+  const homeRoot = document.querySelector<HTMLElement>('[data-dr-home]');
 
-    card.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' || frameId !== 0) {
-        return;
-      }
+  if (homeRoot) {
+    const copyButtons = homeRoot.querySelectorAll<HTMLButtonElement>('[data-copy-repo]');
+    const copyLabelEl = homeRoot.querySelector<HTMLElement>('[data-copy-repo-text]');
+    const defaultLabel = homeRoot.dataset.copyLabel ?? '复制';
+    const copiedLabel = homeRoot.dataset.copiedLabel ?? '已复制';
 
-      const { clientX, clientY } = event;
+    for (const btn of copyButtons) {
+      btn.addEventListener('click', () => {
+        if (copyLabelEl) {
+          copyLabelEl.textContent = copiedLabel;
+          window.setTimeout(() => {
+            copyLabelEl.textContent = defaultLabel;
+          }, 1800);
+        }
 
-      frameId = window.requestAnimationFrame(() => {
-        frameId = 0;
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--spot-x', `${((clientX - rect.left) / rect.width) * 100}%`);
-        card.style.setProperty('--spot-y', `${((clientY - rect.top) / rect.height) * 100}%`);
+        void copyToClipboard(REPO_URL).then((ok) => {
+          showToast({
+            message: ok
+              ? (homeRoot.dataset.copiedMsg ?? '已复制插件库链')
+              : (homeRoot.dataset.copyFailedMsg ?? '复制失败'),
+            tone: ok ? 'success' : 'warning'
+          });
+        });
       });
+    }
+
+    const metaBar = homeRoot.querySelector<HTMLElement>('[data-dr-meta-bar]');
+    if (metaBar) {
+      void fetch('/api/dr/meta')
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('HTTP error'))))
+        .then((data: {
+          ok?: boolean;
+          assemblyVersion?: string;
+          dalamudApiLevel?: number | string;
+        }) => {
+          if (!data.ok || !data.assemblyVersion) {
+            throw new Error('Invalid metadata');
+          }
+          const apiLabel = homeRoot.dataset.apiLabel ?? 'API';
+          const text = data.dalamudApiLevel
+            ? `v${data.assemblyVersion} · ${apiLabel} ${data.dalamudApiLevel}`
+            : `v${data.assemblyVersion}`;
+
+          metaBar.innerHTML = '';
+          const pill = document.createElement('span');
+          pill.className = 'dr-meta-pill';
+          pill.textContent = text;
+          metaBar.append(pill);
+        })
+        .catch(() => {
+          metaBar.innerHTML = '';
+        });
+    }
+
+    const lightbox = homeRoot.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+    const lightboxImg = homeRoot.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    const lightboxCaption = homeRoot.querySelector<HTMLElement>('[data-lightbox-caption]');
+    const lightboxClose = homeRoot.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+
+    for (const trigger of homeRoot.querySelectorAll<HTMLElement>('[data-lightbox-trigger]')) {
+      trigger.addEventListener('click', () => {
+        if (!lightbox || !lightboxImg) return;
+        lightboxImg.src = trigger.dataset.lightboxSrc ?? '';
+        lightboxImg.alt = trigger.dataset.lightboxAlt ?? '';
+        if (lightboxCaption) {
+          lightboxCaption.textContent = trigger.dataset.lightboxAlt ?? '';
+        }
+        lightbox.showModal();
+      });
+    }
+
+    lightboxClose?.addEventListener('click', () => lightbox?.close());
+    lightbox?.addEventListener('click', (event) => {
+      if (event.target === lightbox) {
+        lightbox.close();
+      }
     });
   }
 </script>
 
 <style>
-  .mica-home {
+  .dr-home {
     display: flex;
     flex-direction: column;
-    gap: clamp(2.75rem, 5vw, 4.25rem);
-    animation: mica-fade-in 0.6s cubic-bezier(0.33, 0, 0, 1);
-  }
-
-  @keyframes mica-fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    gap: clamp(2.5rem, 4.5vw, 3.75rem);
   }
 
   /* ============================================================
-     Hero
+     开放式 Hero（无外层厚重卡片框）
      ============================================================ */
 
-  .hero {
-    position: relative;
-    display: flex;
-    align-items: center;
-    min-height: clamp(13rem, 26vw, 17.5rem);
-    overflow: hidden;
-    border-radius: var(--site-radius-xl, 16px);
-    padding: clamp(2rem, 4vw, 3.25rem) clamp(1.6rem, 3.5vw, 2.75rem);
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--site-bg-panel-strong) 65%, transparent),
-        transparent 60%
-      ),
-      var(--site-bg-panel);
-    backdrop-filter: blur(var(--site-blur, 30px)) saturate(1.2);
-    -webkit-backdrop-filter: blur(var(--site-blur, 30px)) saturate(1.2);
-    border: 1px solid var(--site-line);
-    box-shadow:
-      var(--site-shadow),
-      inset 0 1px 0 var(--site-edge-highlight);
-  }
-
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(
-        to right,
-        color-mix(in srgb, var(--sl-color-gray-3) 13%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--sl-color-gray-3) 13%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 46px 46px;
-    -webkit-mask-image: radial-gradient(ellipse 70% 120% at 82% 50%, #000 10%, transparent 72%);
-    mask-image: radial-gradient(ellipse 70% 120% at 82% 50%, #000 10%, transparent 72%);
-    opacity: 0.55;
-  }
-
-  .hero::after {
-    content: '';
-    position: absolute;
-    top: -13rem;
-    right: -7rem;
-    width: 30rem;
-    height: 30rem;
-    pointer-events: none;
-    border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 20%, transparent);
-    box-shadow:
-      inset 0 0 90px color-mix(in srgb, var(--sl-color-accent) 8%, transparent),
-      0 0 90px color-mix(in srgb, var(--sl-color-accent) 6%, transparent);
-  }
-
-  .hero-glow {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(
-        ellipse 55% 100% at 88% 45%,
-        color-mix(in srgb, var(--sl-color-accent) 24%, transparent),
-        transparent 68%
-      ),
-      radial-gradient(
-        ellipse 45% 80% at 8% 0%,
-        color-mix(in srgb, #6b5bd2 14%, transparent),
-        transparent 60%
-      ),
-      radial-gradient(
-        ellipse 45% 70% at 52% 110%,
-        color-mix(in srgb, var(--sl-color-accent-high) 9%, transparent),
-        transparent 65%
-      );
-    opacity: 0.9;
-  }
-
-  .hero-body {
-    position: relative;
-    z-index: 1;
+  .dr-hero {
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
-    max-width: 44rem;
+    gap: 1.75rem;
+    padding-top: clamp(0.5rem, 2vw, 1.5rem);
   }
 
-  .hero-title {
+  .dr-hero__head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    max-width: 48rem;
+  }
+
+  .dr-hero__brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .dr-hero__icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 12px;
+    box-shadow: var(--site-shadow);
+    flex-shrink: 0;
+  }
+
+  .dr-hero__titles {
+    min-width: 0;
+  }
+
+  .dr-hero__title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .dr-hero__title {
     margin: 0;
-    margin-block-end: -0.1em;
-    padding-block-end: 0.1em;
-    font-size: clamp(2rem, 1.25rem + 2.4vw, 3rem);
-    font-weight: 700;
-    line-height: 1.16;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
+    font-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.6rem);
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
     color: var(--sl-color-white);
-    background: linear-gradient(
-      120deg,
-      var(--sl-color-white) 30%,
-      color-mix(in srgb, var(--sl-color-accent) 55%, var(--sl-color-white))
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
   }
 
-  .hero-desc {
-    margin: 0;
-    max-width: 38rem;
-    font-size: clamp(1rem, 0.95rem + 0.22vw, 1.15rem);
-    line-height: 1.7;
+  .dr-hero__subtitle {
+    margin: 0.25rem 0 0;
+    font-size: clamp(0.95rem, 0.92rem + 0.18vw, 1.05rem);
     color: var(--sl-color-gray-2);
-    text-wrap: pretty;
   }
 
-  /* ============================================================
-     Section Header
-     ============================================================ */
-
-  .mica-section {
-    display: flex;
-    flex-direction: column;
-    gap: 1.4rem;
-  }
-
-  .section-header {
-    display: flex;
+  .dr-meta-inline {
+    display: inline-flex;
     align-items: center;
-    gap: 1rem;
+    min-height: 1.4rem;
   }
 
-  .section-header h2 {
-    margin: 0;
-    font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.7rem);
-    font-weight: 700;
-    color: var(--sl-color-white);
-    letter-spacing: -0.025em;
-    white-space: nowrap;
-  }
-
-  .header-line {
-    flex-grow: 1;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--sl-color-gray-4) 45%, transparent),
-      color-mix(in srgb, var(--sl-color-gray-4) 12%, transparent) 45%,
-      transparent
-    );
-  }
-
-  /* ============================================================
-     Bento Grid
-     ============================================================ */
-
-  .bento-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-    gap: clamp(1rem, 1.6vw, 1.35rem);
-  }
-
-  .bento-card {
-    position: relative;
-    display: block;
-    min-height: 12.5rem;
-    padding: 1px;
-    border-radius: var(--site-radius-lg, 12px);
-    background: var(--site-line);
-    overflow: hidden;
-    text-decoration: none !important;
-    transition:
-      transform 0.3s cubic-bezier(0.33, 0, 0, 1),
-      box-shadow 0.3s var(--site-ease),
-      background 0.3s var(--site-ease);
-  }
-
-  .card-glow {
-    position: absolute;
-    inset: 1px;
-    z-index: 0;
-    border-radius: calc(var(--site-radius-lg, 12px) - 1px);
-    background:
-      radial-gradient(
-        ellipse 90% 60% at 50% 0%,
-        color-mix(in srgb, var(--sl-color-accent) 7%, transparent),
-        transparent 72%
-      ),
-      var(--site-bg-panel);
-    backdrop-filter: blur(var(--site-blur, 30px)) saturate(1.15);
-    -webkit-backdrop-filter: blur(var(--site-blur, 30px)) saturate(1.15);
-    transition: background 0.3s var(--site-ease);
-  }
-
-  .card-spotlight {
-    position: absolute;
-    inset: 1px;
-    z-index: 0;
-    border-radius: calc(var(--site-radius-lg, 12px) - 1px);
-    background: radial-gradient(
-      16rem circle at var(--spot-x, 50%) var(--spot-y, 0%),
-      color-mix(in srgb, var(--sl-color-accent) 20%, transparent),
-      transparent 68%
-    );
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s var(--site-ease);
-  }
-
-  .card-body {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    height: 100%;
-    padding: clamp(1.3rem, 1.9vw, 1.65rem);
-  }
-
-  .card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .card-icon {
-    display: flex;
+  :global(.dr-meta-pill) {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 10px;
+    padding: 0.18rem 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 26%, var(--site-line));
     background: color-mix(in srgb, var(--sl-color-accent) 10%, transparent);
     color: var(--sl-color-accent);
-    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 15%, transparent);
-    transition:
-      background-color 0.3s var(--site-ease),
-      border-color 0.3s var(--site-ease),
-      transform 0.3s cubic-bezier(0.33, 0, 0, 1);
-  }
-
-  .card-badge {
-    flex-shrink: 0;
-    padding: 0.22rem 0.65rem;
-    font-size: 0.74rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.75rem;
     font-weight: 600;
-    line-height: 1.5;
-    border-radius: 9999px;
-    background: color-mix(in srgb, var(--sl-color-accent-low) 32%, transparent);
-    color: var(--sl-color-accent);
-    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 13%, transparent);
-    font-variant-numeric: tabular-nums;
-    transition:
-      background-color 0.3s var(--site-ease),
-      border-color 0.3s var(--site-ease);
   }
 
-  .card-title {
-    margin: 0;
-    font-size: 1.22rem;
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: -0.02em;
-    color: var(--sl-color-white);
-    transition: color 0.2s var(--site-ease);
-  }
-
-  .card-desc {
-    margin: 0;
-    max-width: 36ch;
-    font-size: 0.92rem;
-    line-height: 1.7;
-    color: var(--sl-color-gray-2);
-    flex-grow: 1;
-    text-wrap: pretty;
-  }
-
-  .card-footer {
+  .dr-repo-bar {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
-    margin-top: 0.5rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0.45rem 0.45rem 0.9rem;
+    border-radius: var(--site-radius-lg);
+    border: 1px solid var(--site-line-strong);
+    background: var(--site-bg-panel);
+    backdrop-filter: blur(var(--site-blur));
+    -webkit-backdrop-filter: blur(var(--site-blur));
+    box-shadow: var(--site-shadow);
+  }
+
+  .dr-repo-bar__url {
+    font-family: var(--sl-font-mono);
+    font-size: 0.85rem;
+    color: var(--sl-color-white);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: all;
+  }
+
+  .dr-repo-bar__copy {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.48rem 0.9rem;
+    border: 0;
+    border-radius: var(--site-radius);
+    background: var(--sl-color-accent);
+    color: #fff;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s var(--site-ease);
+  }
+
+  :global(:root[data-theme='dark']) .dr-repo-bar__copy {
+    color: #0b1926;
+  }
+
+  .dr-repo-bar__copy:hover {
+    background: var(--sl-color-accent-high);
+  }
+
+  .dr-hero__subrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
     font-size: 0.86rem;
+  }
+
+  .dr-hero__links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .dr-hero__links a {
+    text-decoration: none;
     font-weight: 600;
     color: var(--site-link);
   }
 
-  .icon-arrow {
-    transition: transform 0.3s cubic-bezier(0.33, 0, 0, 1);
+  .dr-hero__links a:hover {
+    text-decoration: underline;
   }
 
-  @media (hover: hover) {
-    .bento-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--site-shadow-hover);
-      background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--sl-color-accent) 38%, var(--site-line)),
-        color-mix(in srgb, #6b5bd2 18%, var(--site-line))
-      );
-    }
-
-    .bento-card:hover .card-glow {
-      background:
-        radial-gradient(
-          ellipse 90% 60% at 50% 0%,
-          color-mix(in srgb, var(--sl-color-accent) 16%, transparent),
-          transparent 72%
-        ),
-        radial-gradient(
-          ellipse 70% 45% at 85% 100%,
-          color-mix(in srgb, #6b5bd2 8%, transparent),
-          transparent 68%
-        ),
-        var(--site-bg-panel-strong);
-    }
-
-    .bento-card:hover .card-spotlight {
-      opacity: 1;
-    }
-
-    .bento-card:hover .card-icon {
-      background: color-mix(in srgb, var(--sl-color-accent) 18%, transparent);
-      border-color: color-mix(in srgb, var(--sl-color-accent) 28%, transparent);
-      transform: scale(1.04);
-    }
-
-    .bento-card:hover .card-title {
-      color: var(--site-link-hover);
-    }
-
-    .bento-card:hover .icon-arrow {
-      transform: translateX(4px);
-    }
+  .dr-hero__free {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
   }
 
-  .bento-card:focus-visible {
-    box-shadow: var(--site-shadow-strong);
-    background: color-mix(in srgb, var(--sl-color-accent) 48%, var(--site-line));
-  }
-
-  .bento-card:focus-visible .card-glow {
+  .dr-showcase {
+    display: block;
+    padding: 0;
+    width: 100%;
+    border-radius: var(--site-radius-xl);
+    border: 1px solid var(--site-line-strong);
     background: var(--site-bg-panel-strong);
+    box-shadow: var(--site-shadow-strong);
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: transform 0.25s var(--site-ease), box-shadow 0.25s var(--site-ease);
   }
 
-  .bento-card:focus-visible .card-title {
-    color: var(--site-link-hover);
+  .dr-showcase:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--site-shadow-hover);
   }
 
-  .bento-card:focus-visible .icon-arrow {
-    transform: translateX(4px);
+  .dr-showcase img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ============================================================
+     Section & Steps Strip
+     ============================================================ */
+
+  .dr-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .dr-section-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .dr-section-head h2 {
+    margin: 0;
+    font-size: clamp(1.18rem, 1.05rem + 0.5vw, 1.45rem);
+    font-weight: 700;
+    color: var(--sl-color-white);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .dr-section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--site-line);
+  }
+
+  .dr-section-link {
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .dr-steps-strip {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--site-line);
+    border-bottom: 1px solid var(--site-line);
+  }
+
+  .dr-step-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.15rem 1.1rem 1.15rem 0;
+    border-right: 1px solid var(--site-line);
+  }
+
+  .dr-step-item:not(:first-child) {
+    padding-left: 1.15rem;
+  }
+
+  .dr-step-item:last-child {
+    border-right: 0;
+    padding-right: 0;
+  }
+
+  .dr-step-item__num {
+    font-family: var(--sl-font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--sl-color-accent);
+  }
+
+  .dr-step-item h3 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .dr-step-item p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+    flex-grow: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .dr-inline-action {
+    align-self: flex-start;
+    margin-top: 0.25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--site-link);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .dr-inline-action:hover {
+    text-decoration: underline;
+  }
+
+  .dr-verify-note {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-left: 2px solid var(--sl-color-accent);
+    background: color-mix(in srgb, var(--sl-color-accent) 6%, transparent);
+    border-radius: 0 var(--site-radius) var(--site-radius) 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
   }
 
   /* ============================================================
      Updates List
      ============================================================ */
 
-  .updates-list {
+  .dr-updates-list {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    border-top: 1px solid var(--site-line);
   }
 
-  .update-row {
-    position: relative;
+  .dr-update-row {
     display: flex;
     align-items: center;
-    gap: 1.1rem;
-    padding: calc(0.7rem + 1px) calc(1rem + 1px);
-    border-radius: var(--site-radius-lg, 12px);
-    background: var(--site-line);
-    overflow: hidden;
-    text-decoration: none !important;
-    transition:
-      background 0.3s var(--site-ease),
-      transform 0.3s cubic-bezier(0.33, 0, 0, 1),
-      box-shadow 0.3s var(--site-ease);
+    gap: 1rem;
+    padding: 0.72rem 0.4rem;
+    border-bottom: 1px solid var(--site-line);
+    text-decoration: none;
+    transition: background-color 0.15s var(--site-ease), padding-inline 0.15s var(--site-ease);
   }
 
-  .update-row::before {
-    content: '';
-    position: absolute;
-    inset: 1px;
-    z-index: 0;
-    border-radius: calc(var(--site-radius-lg, 12px) - 1px);
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--site-bg-panel-strong) 58%, transparent),
-        transparent 68%
-      ),
-      var(--site-bg-panel);
-    box-shadow: inset 0 1px 0 var(--site-edge-highlight);
-    transition: background 0.3s var(--site-ease);
+  .dr-update-row:hover {
+    background: color-mix(in srgb, var(--sl-color-accent) 6%, transparent);
+    padding-inline: 0.75rem;
   }
 
-  .update-row > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .update-date {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
+  .dr-update-date {
     flex-shrink: 0;
-    width: 8rem;
-  }
-
-  .update-date::before {
-    content: '';
-    flex-shrink: 0;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--sl-color-accent) 55%, var(--sl-color-gray-4));
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-color-accent) 10%, transparent);
-    transition:
-      background-color 0.2s var(--site-ease),
-      box-shadow 0.2s var(--site-ease);
-  }
-
-  .date-text {
-    padding: 0.22rem 0.5rem;
-    border: 1px solid var(--site-line);
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--sl-color-gray-5) 42%, transparent);
-    font-family: var(--sl-font-mono), monospace;
-    font-size: 0.76rem;
-    font-weight: 500;
-    line-height: 1.4;
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
     color: var(--sl-color-gray-2);
     font-variant-numeric: tabular-nums;
-    transition:
-      color 0.2s var(--site-ease),
-      background-color 0.2s var(--site-ease),
-      border-color 0.2s var(--site-ease);
   }
 
-  .update-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.18rem;
-    flex-grow: 1;
+  .dr-update-title {
+    flex: 1;
     min-width: 0;
-  }
-
-  .update-title {
-    margin: 0;
-    font-size: 1.02rem;
+    font-size: 0.92rem;
     font-weight: 600;
-    line-height: 1.35;
     color: var(--sl-color-white);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: color 0.2s var(--site-ease);
   }
 
-  .update-desc {
-    margin: 0;
+  .dr-update-arrow {
+    color: var(--sl-color-gray-3);
     font-size: 0.85rem;
-    line-height: 1.5;
-    color: var(--sl-color-gray-3);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .update-arrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--site-line);
-    border-radius: 9999px;
-    background: color-mix(in srgb, var(--site-bg-panel-strong) 55%, transparent);
-    color: var(--sl-color-gray-3);
-    transition:
-      color 0.25s var(--site-ease),
-      background-color 0.25s var(--site-ease),
-      border-color 0.25s var(--site-ease),
-      transform 0.25s cubic-bezier(0.33, 0, 0, 1);
-  }
-
-  @media (hover: hover) {
-    .update-row:hover {
-      background: linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--sl-color-accent) 42%, var(--site-line)),
-        color-mix(in srgb, #6b5bd2 20%, var(--site-line))
-      );
-      transform: translateY(-2px);
-      box-shadow: var(--site-shadow-strong);
-    }
-
-    .update-row:hover::before {
-      background:
-        linear-gradient(
-          180deg,
-          color-mix(in srgb, var(--sl-color-accent) 9%, transparent),
-          transparent 68%
-        ),
-        var(--site-bg-panel-strong);
-    }
-
-    .update-row:hover .date-text {
-      border-color: color-mix(in srgb, var(--sl-color-accent) 24%, transparent);
-      background: color-mix(in srgb, var(--sl-color-accent) 10%, transparent);
-      color: var(--sl-color-accent);
-    }
-
-    .update-row:hover .update-date::before {
-      background: var(--sl-color-accent);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
-    }
-
-    .update-row:hover .update-title {
-      color: var(--site-link-hover);
-    }
-
-    .update-row:hover .update-arrow {
-      border-color: var(--sl-color-accent);
-      background: var(--sl-color-accent);
-      color: var(--sl-color-bg);
-      transform: translateX(2px);
-    }
-  }
-
-  .update-row:focus-visible {
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--sl-color-accent) 45%, var(--site-line)),
-      color-mix(in srgb, #6b5bd2 20%, var(--site-line))
-    );
-    box-shadow: var(--site-shadow-strong);
-  }
-
-  .update-row:focus-visible::before {
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--sl-color-accent) 9%, transparent),
-        transparent 68%
-      ),
-      var(--site-bg-panel-strong);
-  }
-
-  .update-row:focus-visible .date-text {
-    border-color: color-mix(in srgb, var(--sl-color-accent) 24%, transparent);
-    color: var(--sl-color-accent);
-  }
-
-  .update-row:focus-visible .update-title {
-    color: var(--site-link-hover);
-  }
-
-  .update-row:focus-visible .update-arrow {
-    border-color: var(--sl-color-accent);
-    background: var(--sl-color-accent);
-    color: var(--sl-color-bg);
   }
 
   /* ============================================================
-     Responsive
+     Footer Band
      ============================================================ */
 
-  @media (max-width: 768px) {
-    .hero {
-      min-height: 0;
-      padding: 2rem 1.4rem;
+  .dr-footer-band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .dr-authors-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    text-decoration: none;
+    color: var(--sl-color-gray-2);
+    font-size: 0.86rem;
+  }
+
+  .dr-authors-strip:hover {
+    color: var(--site-link);
+  }
+
+  .dr-avatar-stack {
+    display: flex;
+    align-items: center;
+  }
+
+  .dr-avatar-chip {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 2px solid var(--site-bg-base);
+    background: color-mix(in srgb, var(--sl-color-accent) 16%, var(--site-bg-panel));
+    overflow: hidden;
+    margin-left: -0.45rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+  }
+
+  .dr-avatar-chip:first-child {
+    margin-left: 0;
+  }
+
+  .dr-avatar-chip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dr-avatar-fallback {
+    width: 100%;
+    height: 100%;
+    place-items: center;
+  }
+
+  .dr-community-links {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.85rem;
+  }
+
+  .dr-community-links a {
+    text-decoration: none;
+    color: var(--sl-color-gray-2);
+    font-weight: 500;
+  }
+
+  .dr-community-links a:hover {
+    color: var(--site-link);
+  }
+
+  .dr-disclaimer {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--site-line);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  @media (max-width: 900px) {
+    .dr-steps-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .hero::after {
-      top: -16rem;
-      right: -10rem;
-      opacity: 0.7;
+    .dr-step-item {
+      border-right: 0;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--site-line);
     }
 
-    .bento-grid {
+    .dr-step-item:not(:first-child) {
+      padding-left: 0;
+    }
+
+    .dr-step-item:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .dr-steps-strip {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .bento-card {
-      min-height: 0;
+    .dr-step-item:nth-last-child(2) {
+      border-bottom: 1px solid var(--site-line);
     }
 
-    .card-body {
-      gap: 0.4rem;
-      padding: 1.1rem 1.15rem;
-    }
-
-    .card-top {
-      margin-bottom: 0.3rem;
-    }
-
-    .card-icon {
-      width: 2.25rem;
-      height: 2.25rem;
-    }
-
-    .card-footer {
-      margin-top: 0.3rem;
-    }
-
-    .updates-list {
-      gap: 0.5rem;
-    }
-
-    .update-row {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.35rem;
-      padding: calc(0.75rem + 1px) calc(0.8rem + 1px);
-    }
-
-    .update-date {
-      width: auto;
-      gap: 0.5rem;
-    }
-
-    .update-body {
-      width: 100%;
-    }
-
-    .update-title,
-    .update-desc {
-      white-space: normal;
-    }
-
-    .update-arrow {
-      display: none;
-    }
-  }
-
-  @media (hover: none) {
-    .card-glow {
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      background: var(--site-bg-panel-strong);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .mica-home {
-      animation: none;
-    }
-
-    .bento-card,
-    .update-row,
-    .card-icon,
-    .icon-arrow,
-    .update-arrow {
-      transition: none;
-    }
-
-    .bento-card:hover,
-    .bento-card:focus-visible {
-      transform: none;
-    }
-
-    .update-row:hover {
-      transform: none;
+    .dr-repo-bar {
+      padding: 0.45rem 0.45rem 0.45rem 0.7rem;
     }
   }
 </style>

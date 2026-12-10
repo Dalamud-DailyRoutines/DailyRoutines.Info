@@ -1,0 +1,20 @@
+---
+import SoilContent from '../../components/SoilContent.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SOIL_COPY } from '../../lib/soil-copy';
+
+const locale = 'root';
+---
+
+<BaseLayout
+  locale={locale}
+  product="soil"
+  title={SOIL_COPY.title}
+  description={SOIL_COPY.subtitle}
+  currentPath="/soil/"
+  localePaths={{ root: '/soil/', ja: '/ja/', ko: '/ko/' }}
+>
+  <main class="dr-page-shell">
+    <SoilContent />
+  </main>
+</BaseLayout>

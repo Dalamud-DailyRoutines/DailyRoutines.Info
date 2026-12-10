@@ -1,9 +1,11 @@
 ---
 import {
   buildArticleLink,
+  buildAuthorsLink,
   buildCategoryLink,
   buildDocsHomeLink,
   buildHomeLink,
+  buildSoilLink,
   getLocalizedText,
   getVisibleArticles,
   type CategoryData
@@ -20,6 +22,8 @@ interface Props {
 const { locale, categories, currentPath, activeCategorySlug } = Astro.props;
 const copy = SITE_COPY[locale].nav;
 const homeHref = buildHomeLink(locale);
+const soilHref = buildSoilLink();
+const authorsHref = buildAuthorsLink(locale);
 const docsHref = buildDocsHomeLink(locale);
 ---
 
@@ -29,7 +33,19 @@ const docsHref = buildDocsHomeLink(locale);
     <ul class="dr-sidebar-list">
       <li>
         <a href={homeHref} class="dr-sidebar-link" aria-current={currentPath === homeHref ? 'page' : undefined}>
-          <span>{copy.home}</span>
+          <span>{copy.dailyRoutines}</span>
+        </a>
+      </li>
+      {locale === 'root' && (
+        <li>
+          <a href={soilHref} class="dr-sidebar-link" aria-current={currentPath.startsWith(soilHref) ? 'page' : undefined}>
+            <span>{copy.soil}</span>
+          </a>
+        </li>
+      )}
+      <li>
+        <a href={authorsHref} class="dr-sidebar-link" aria-current={currentPath.startsWith(authorsHref) ? 'page' : undefined}>
+          <span>{copy.authors}</span>
         </a>
       </li>
       <li>

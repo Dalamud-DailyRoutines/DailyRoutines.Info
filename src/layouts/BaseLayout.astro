@@ -4,6 +4,8 @@ import { getLocaleConfig, SITE_COPY, type SiteLocale } from '../lib/i18n';
 import '../styles/global.css';
 import '../styles/article.css';
 
+export type SiteProduct = 'dr' | 'soil' | 'docs';
+
 interface Props {
   locale: SiteLocale;
   title?: string;
@@ -11,6 +13,7 @@ interface Props {
   currentPath: string;
   hasSidebar?: boolean;
   localePaths?: Partial<Record<SiteLocale, string>>;
+  product?: SiteProduct;
 }
 
 const {
@@ -19,17 +22,19 @@ const {
   description,
   currentPath,
   hasSidebar = false,
-  localePaths
+  localePaths,
+  product = 'dr'
 } = Astro.props;
 
 const localeConfig = getLocaleConfig(locale);
 const copy = SITE_COPY[locale];
-const pageTitle = title ? `${title} | ${copy.title}` : copy.title;
+const brandTitle = product === 'soil' ? 'XIVLauncherCN (Soil)' : copy.title;
+const pageTitle = title ? `${title} | ${brandTitle}` : brandTitle;
 const pageDescription = description || copy.description;
 ---
 
 <!doctype html>
-<html lang={localeConfig.lang}>
+<html lang={localeConfig.lang} data-product={product} data-locale={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -56,7 +61,9 @@ const pageDescription = description || copy.description;
       currentPath={currentPath}
       hasSidebar={hasSidebar}
       localePaths={localePaths}
+      product={product}
     />
     <slot />
+    <div class="dr-toast-region" data-toast-region aria-live="polite" aria-atomic="true"></div>
   </body>
 </html>

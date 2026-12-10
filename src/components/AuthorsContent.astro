@@ -1,0 +1,534 @@
+---
+import {
+  AUTHORS_COUNT,
+  AUTHORS_LIST,
+  AUTHORS_WITH_SUPPORT_COUNT,
+  type SupportPlatform
+} from '../lib/authors';
+import { buildHomeLink } from '../lib/docs';
+import { SITE_COPY, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  locale: SiteLocale;
+}
+
+const { locale } = Astro.props;
+const copy = SITE_COPY[locale];
+const homeHref = buildHomeLink(locale);
+
+function getSupportLabel(platform: SupportPlatform | null): string {
+  if (platform === 'afdian') return copy.authors.supportAfdian;
+  if (platform === 'kofi') return copy.authors.supportKofi;
+  return copy.authors.supportOther;
+}
+---
+
+<div
+  class="dr-authors not-content"
+  data-authors-root
+  data-cleared-msg={copy.toast.filterCleared}
+  data-undo-label={copy.toast.undo}
+>
+  <section class="dr-authors-head">
+    <div class="dr-authors-head__row">
+      <div>
+        <h1>{copy.authors.title}</h1>
+        <p class="dr-authors-sub">
+          {copy.authors.subtitle} · {AUTHORS_COUNT} {copy.authors.totalBadge} · {AUTHORS_WITH_SUPPORT_COUNT} {copy.authors.supportBadge}
+        </p>
+      </div>
+      <a href={homeHref} class="dr-authors-back">← {copy.authors.backToHome}</a>
+    </div>
+
+    <p class="dr-voluntary-line">{copy.authors.voluntaryNotice}</p>
+  </section>
+
+  <section class="dr-authors-toolbar" aria-label="Filter authors">
+    <div class="dr-authors-search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <input
+        type="search"
+        class="dr-authors-search"
+        data-authors-search
+        placeholder={copy.authors.searchPlaceholder}
+        autocomplete="off"
+      />
+      <kbd class="dr-authors-kbd">/</kbd>
+    </div>
+
+    <div class="dr-authors-filters" role="group">
+      <button
+        type="button"
+        class="dr-filter-pill is-active"
+        data-filter-mode="all"
+        aria-pressed="true"
+      >
+        {copy.authors.filterAll}
+      </button>
+      <button
+        type="button"
+        class="dr-filter-pill"
+        data-filter-mode="support"
+        aria-pressed="false"
+      >
+        {copy.authors.filterWithSupport}
+      </button>
+      <button
+        type="button"
+        class="dr-filter-reset"
+        data-filter-reset
+        hidden
+      >
+        {copy.authors.clearFilters}
+      </button>
+    </div>
+  </section>
+
+  <section class="dr-authors-grid" data-authors-grid>
+    {AUTHORS_LIST.map((author) => (
+      <article
+        class="dr-author-card"
+        data-author-card
+        data-name={author.name.toLowerCase()}
+        data-username={author.githubUsername.toLowerCase()}
+        data-has-support={author.supportUrl ? 'true' : 'false'}
+      >
+        <div class="dr-author-card__head">
+          <div class="dr-author-avatar">
+            <img
+              src={author.avatarUrl}
+              alt={author.name}
+              width="48"
+              height="48"
+              loading="lazy"
+              decoding="async"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
+            />
+            <span class="dr-author-avatar__fallback" style="display:none">{author.initials}</span>
+          </div>
+          <div class="dr-author-meta">
+            <h2 class="dr-author-name">{author.name}</h2>
+            <span class="dr-author-handle">@{author.githubUsername}</span>
+          </div>
+        </div>
+
+        <div class="dr-author-actions">
+          <a
+            href={author.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="dr-author-btn dr-author-btn--github"
+          >
+            {copy.authors.githubBtn} ↗
+          </a>
+
+          {author.supportUrl && (
+            <a
+              href={author.supportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dr-author-btn dr-author-btn--support"
+              title={copy.authors.supportTitleAttr}
+            >
+              {getSupportLabel(author.supportPlatform)} ↗
+            </a>
+          )}
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="dr-authors-empty" data-authors-empty hidden>
+    <h2>{copy.authors.emptyTitle}</h2>
+    <p>{copy.authors.emptyDesc}</p>
+    <button type="button" class="dr-filter-pill is-active" data-filter-reset-empty>
+      {copy.authors.clearFilters}
+    </button>
+  </section>
+
+  <footer class="dr-authors-disclaimer">{copy.home.disclaimer}</footer>
+</div>
+
+<script>
+  import { showToast } from '../lib/site-ui';
+
+  const root = document.querySelector<HTMLElement>('[data-authors-root]');
+  if (root) {
+    const searchInput = root.querySelector<HTMLInputElement>('[data-authors-search]');
+    const modeButtons = root.querySelectorAll<HTMLButtonElement>('[data-filter-mode]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
+    const emptyResetBtn = root.querySelector<HTMLButtonElement>('[data-filter-reset-empty]');
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-author-card]'));
+    const emptyState = root.querySelector<HTMLElement>('[data-authors-empty]');
+
+    let currentMode: 'all' | 'support' = 'all';
+
+    function applyFilter(): void {
+      const query = (searchInput?.value ?? '').trim().toLowerCase();
+      let visibleCount = 0;
+
+      for (const card of cards) {
+        const name = card.dataset.name ?? '';
+        const username = card.dataset.username ?? '';
+        const hasSupport = card.dataset.hasSupport === 'true';
+
+        const matchQuery = !query || name.includes(query) || username.includes(query);
+        const matchMode = currentMode === 'all' || hasSupport;
+        const visible = matchQuery && matchMode;
+
+        card.hidden = !visible;
+        if (visible) {
+          visibleCount += 1;
+        }
+      }
+
+      if (emptyState) {
+        emptyState.hidden = visibleCount > 0;
+      }
+
+      const isFiltered = Boolean(query) || currentMode !== 'all';
+      if (resetBtn) {
+        resetBtn.hidden = !isFiltered;
+      }
+    }
+
+    function resetWithUndo(): void {
+      const prevQuery = searchInput?.value ?? '';
+      const prevMode = currentMode;
+
+      if (!prevQuery && prevMode === 'all') {
+        return;
+      }
+
+      if (searchInput) {
+        searchInput.value = '';
+      }
+      currentMode = 'all';
+      for (const btn of modeButtons) {
+        const active = btn.dataset.filterMode === 'all';
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      }
+      applyFilter();
+
+      showToast({
+        message: root.dataset.clearedMsg ?? '已重置筛选',
+        actionLabel: root.dataset.undoLabel ?? '撤销',
+        onAction: () => {
+          if (searchInput) {
+            searchInput.value = prevQuery;
+          }
+          currentMode = prevMode;
+          for (const btn of modeButtons) {
+            const active = btn.dataset.filterMode === prevMode;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', String(active));
+          }
+          applyFilter();
+        }
+      });
+    }
+
+    searchInput?.addEventListener('input', applyFilter);
+
+    for (const btn of modeButtons) {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.filterMode === 'support' ? 'support' : 'all';
+        currentMode = nextMode;
+        for (const item of modeButtons) {
+          const active = item === btn;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-pressed', String(active));
+        }
+        applyFilter();
+      });
+    }
+
+    resetBtn?.addEventListener('click', resetWithUndo);
+    emptyResetBtn?.addEventListener('click', resetWithUndo);
+
+    window.addEventListener('keydown', (event) => {
+      if (
+        event.key === '/' &&
+        !(document.activeElement instanceof HTMLInputElement) &&
+        !(document.activeElement instanceof HTMLTextAreaElement)
+      ) {
+        event.preventDefault();
+        searchInput?.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .dr-authors {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .dr-authors-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: clamp(0.5rem, 1.5vw, 1rem);
+  }
+
+  .dr-authors-head__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .dr-authors-head h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.3rem);
+    color: var(--sl-color-white);
+  }
+
+  .dr-authors-sub {
+    margin: 0.3rem 0 0;
+    font-size: 0.92rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .dr-authors-back {
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--site-radius);
+    border: 1px solid var(--site-line);
+    background: var(--site-bg-panel);
+    color: var(--sl-color-white);
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .dr-voluntary-line {
+    margin: 0;
+    padding: 0.65rem 0.9rem;
+    border-left: 2px solid var(--sl-color-accent);
+    background: color-mix(in srgb, var(--sl-color-accent) 6%, transparent);
+    border-radius: 0 var(--site-radius) var(--site-radius) 0;
+    font-size: 0.84rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .dr-authors-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+
+  .dr-authors-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex: 1 1 16rem;
+    padding: 0.48rem 0.8rem;
+    border-radius: var(--site-radius-lg);
+    border: 1px solid var(--site-line-strong);
+    background: var(--site-bg-panel);
+    color: var(--sl-color-gray-3);
+  }
+
+  .dr-authors-search {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  .dr-authors-kbd {
+    padding: 0.08rem 0.36rem;
+    border-radius: var(--site-radius-sm);
+    border: 1px solid var(--site-line);
+    font-family: var(--sl-font-mono);
+    font-size: 0.72rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .dr-authors-filters {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .dr-filter-pill,
+  .dr-filter-reset {
+    padding: 0.42rem 0.82rem;
+    border-radius: 9999px;
+    border: 1px solid var(--site-line);
+    background: var(--site-bg-panel);
+    color: var(--sl-color-gray-2);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s var(--site-ease), border-color 0.2s var(--site-ease), color 0.2s var(--site-ease);
+  }
+
+  .dr-filter-pill.is-active {
+    background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+    border-color: color-mix(in srgb, var(--sl-color-accent) 35%, var(--site-line));
+    color: var(--sl-color-accent);
+  }
+
+  .dr-authors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 0.85rem;
+  }
+
+  .dr-author-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.95rem 1rem;
+    border-radius: var(--site-radius-lg);
+    border: 1px solid var(--site-line);
+    background: var(--site-bg-panel);
+    transition: transform 0.2s var(--site-ease), border-color 0.2s var(--site-ease);
+  }
+
+  .dr-author-card[hidden] {
+    display: none;
+  }
+
+  .dr-author-card:hover {
+    transform: translateY(-1px);
+    border-color: color-mix(in srgb, var(--sl-color-accent) 34%, var(--site-line));
+  }
+
+  .dr-author-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .dr-author-avatar {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1px solid var(--site-line-strong);
+    background: color-mix(in srgb, var(--sl-color-accent) 14%, var(--site-bg-panel-solid));
+    display: grid;
+    place-items: center;
+  }
+
+  .dr-author-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .dr-author-avatar__fallback {
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--sl-color-accent);
+  }
+
+  .dr-author-meta {
+    min-width: 0;
+  }
+
+  .dr-author-name {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--sl-color-white);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dr-author-handle {
+    display: block;
+    font-family: var(--sl-font-mono);
+    font-size: 0.75rem;
+    color: var(--sl-color-gray-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dr-author-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .dr-author-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    padding: 0.36rem 0.65rem;
+    border-radius: var(--site-radius);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--site-line);
+    transition: background-color 0.2s var(--site-ease), border-color 0.2s var(--site-ease);
+  }
+
+  .dr-author-btn--github {
+    background: color-mix(in srgb, var(--sl-color-gray-5) 40%, transparent);
+    border-color: transparent;
+    color: var(--sl-color-white);
+  }
+
+  .dr-author-btn--github:hover {
+    background: color-mix(in srgb, var(--sl-color-gray-5) 65%, transparent);
+  }
+
+  .dr-author-btn--support {
+    background: color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
+    border-color: color-mix(in srgb, var(--sl-color-accent) 30%, var(--site-line));
+    color: var(--sl-color-accent);
+  }
+
+  .dr-authors-empty {
+    padding: 2rem 1.5rem;
+    border-radius: var(--site-radius-xl);
+    border: 1px dashed var(--site-line-strong);
+    background: var(--site-bg-panel);
+    text-align: center;
+  }
+
+  .dr-authors-empty h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+    color: var(--sl-color-white);
+  }
+
+  .dr-authors-empty p {
+    margin: 0 0 0.9rem;
+    font-size: 0.86rem;
+    color: var(--sl-color-gray-2);
+  }
+
+  .dr-authors-disclaimer {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--site-line);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+</style>
