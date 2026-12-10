@@ -1,5 +1,5 @@
 ---
-import { LOCALES, SITE_COPY, type SiteLocale } from '../lib/i18n';
+import { getLocaleConfig, LOCALES, SITE_COPY, type SiteLocale } from '../lib/i18n';
 
 interface Props {
   locale: SiteLocale;
@@ -9,6 +9,7 @@ interface Props {
 
 const { locale, currentPath, localePaths } = Astro.props;
 const copy = SITE_COPY[locale].language;
+const currentLocale = getLocaleConfig(locale);
 
 function buildFallbackLocalizedPath(pathname: string, targetLocale: SiteLocale): string {
   const segments = pathname.split('/').filter(Boolean);
@@ -18,66 +19,287 @@ function buildFallbackLocalizedPath(pathname: string, targetLocale: SiteLocale):
 }
 ---
 
-<label class="dr-lang-wrap">
-  <span class="sr-only">{copy.label}</span>
-  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="m5 8 6 6" />
-    <path d="m4 14 6-6 2-3" />
-    <path d="M2 5h12" />
-    <path d="M7 2h1" />
-    <path d="m22 22-5-10-5 10" />
-    <path d="M14 18h6" />
-  </svg>
-  <select class="dr-lang-select" aria-label={copy.label} data-lang-select>
+<div class="dr-lang" data-lang-dropdown>
+  <button
+    type="button"
+    class="dr-lang__trigger"
+    aria-label={copy.label}
+    aria-haspopup="menu"
+    aria-expanded="false"
+    data-lang-trigger
+  >
+    <svg class="dr-lang__icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m5 8 6 6" />
+      <path d="m4 14 6-6 2-3" />
+      <path d="M2 5h12" />
+      <path d="M7 2h1" />
+      <path d="m22 22-5-10-5 10" />
+      <path d="M14 18h6" />
+    </svg>
+    <span class="dr-lang__current">{currentLocale.label}</span>
+    <svg class="dr-lang__chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+
+  <div class="dr-lang__menu" role="menu" aria-label={copy.label} data-lang-menu inert>
     {LOCALES.map((item) => {
       const targetHref = localePaths?.[item.key] ?? buildFallbackLocalizedPath(currentPath, item.key);
+      const isCurrent = item.key === locale;
       return (
-        <option value={targetHref} selected={item.key === locale}>
-          {item.label}
-        </option>
+        <a
+          href={targetHref}
+          class="dr-lang__option"
+          role="menuitemradio"
+          aria-checked={isCurrent ? 'true' : 'false'}
+          data-active={isCurrent ? 'true' : undefined}
+          lang={item.lang}
+          hreflang={item.lang}
+        >
+          <span class="dr-lang__option-label">{item.label}</span>
+          {isCurrent && (
+            <svg class="dr-lang__check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          )}
+        </a>
       );
     })}
-  </select>
-</label>
+  </div>
+</div>
 
 <script>
-  const selects = document.querySelectorAll<HTMLSelectElement>('[data-lang-select]');
-  for (const select of selects) {
-    select.addEventListener('change', () => {
-      if (select.value) {
-        window.location.assign(select.value);
+  const dropdowns = document.querySelectorAll<HTMLElement>('[data-lang-dropdown]');
+
+  function setDropdownOpen(root: HTMLElement, open: boolean) {
+    const trigger = root.querySelector<HTMLButtonElement>('[data-lang-trigger]');
+    const menu = root.querySelector<HTMLElement>('[data-lang-menu]');
+    if (!trigger || !menu) return;
+
+    root.toggleAttribute('data-open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+    menu.inert = !open;
+  }
+
+  function closeAll(except?: HTMLElement) {
+    for (const root of dropdowns) {
+      if (root !== except && root.hasAttribute('data-open')) {
+        setDropdownOpen(root, false);
+      }
+    }
+  }
+
+  for (const root of dropdowns) {
+    const trigger = root.querySelector<HTMLButtonElement>('[data-lang-trigger]');
+    const menu = root.querySelector<HTMLElement>('[data-lang-menu]');
+    const items = Array.from(root.querySelectorAll<HTMLAnchorElement>('[role="menuitemradio"]'));
+    if (!trigger || !menu) continue;
+
+    trigger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const nextOpen = !root.hasAttribute('data-open');
+      closeAll(root);
+      setDropdownOpen(root, nextOpen);
+    });
+
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        closeAll(root);
+        setDropdownOpen(root, true);
+        const activeItem = items.find((item) => item.dataset.active === 'true') ?? items[0];
+        activeItem?.focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        closeAll(root);
+        setDropdownOpen(root, true);
+        items.at(-1)?.focus();
+      }
+    });
+
+    menu.addEventListener('keydown', (event) => {
+      const currentIndex = items.indexOf(document.activeElement as HTMLAnchorElement);
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setDropdownOpen(root, false);
+        trigger.focus();
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % items.length : 0;
+        items[nextIndex]?.focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        const prevIndex = currentIndex >= 0 ? (currentIndex - 1 + items.length) % items.length : items.length - 1;
+        items[prevIndex]?.focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        items[0]?.focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        items.at(-1)?.focus();
       }
     });
   }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Node | null;
+    for (const root of dropdowns) {
+      if (root.hasAttribute('data-open') && (!target || !root.contains(target))) {
+        setDropdownOpen(root, false);
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeAll();
+    }
+  });
 </script>
 
 <style>
-  .dr-lang-wrap {
+  .dr-lang {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0 0.55rem;
-    height: 2.15rem;
-    white-space: nowrap;
     flex-shrink: 0;
+  }
+
+  .dr-lang__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    height: 2.15rem;
+    padding: 0 0.6rem 0 0.65rem;
+    white-space: nowrap;
     border-radius: var(--site-radius);
     border: 1px solid var(--site-line);
     background: color-mix(in srgb, var(--site-bg-panel) 65%, transparent);
-    color: var(--sl-color-gray-2);
-    font-size: var(--sl-text-xs);
-  }
-
-  .dr-lang-select {
-    border: 0;
-    background: transparent;
     color: var(--sl-color-white);
     font: inherit;
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
     cursor: pointer;
-    outline: none;
+    transition:
+      color 0.2s var(--site-ease),
+      background-color 0.2s var(--site-ease),
+      border-color 0.2s var(--site-ease),
+      box-shadow 0.2s var(--site-ease);
   }
 
-  .dr-lang-select option {
-    background: var(--sl-color-black);
+  .dr-lang__trigger:hover,
+  .dr-lang[data-open] .dr-lang__trigger {
+    border-color: var(--site-line-strong);
+    background: color-mix(in srgb, var(--site-bg-panel-strong) 88%, transparent);
+  }
+
+  .dr-lang[data-open] .dr-lang__trigger {
+    border-color: color-mix(in srgb, var(--sl-color-accent) 42%, var(--site-line-strong));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
+  }
+
+  .dr-lang__trigger:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .dr-lang__icon {
+    color: var(--sl-color-gray-2);
+    flex-shrink: 0;
+    transition: color 0.2s var(--site-ease);
+  }
+
+  .dr-lang__trigger:hover .dr-lang__icon,
+  .dr-lang[data-open] .dr-lang__icon {
+    color: var(--sl-color-accent);
+  }
+
+  .dr-lang__chevron {
+    color: var(--sl-color-gray-3);
+    flex-shrink: 0;
+    transition:
+      transform 0.2s var(--site-ease),
+      color 0.2s var(--site-ease);
+  }
+
+  .dr-lang[data-open] .dr-lang__chevron {
+    transform: rotate(180deg);
+    color: var(--sl-color-accent);
+  }
+
+  .dr-lang__menu {
+    position: absolute;
+    top: calc(100% + 0.42rem);
+    right: 0;
+    z-index: 60;
+    min-width: max(100%, 8.75rem);
+    padding: 0.32rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+    border-radius: var(--site-radius-lg);
+    border: 1px solid var(--site-line-strong);
+    background: var(--site-bg-panel-solid);
+    backdrop-filter: blur(var(--site-blur)) saturate(1.35);
+    -webkit-backdrop-filter: blur(var(--site-blur)) saturate(1.35);
+    box-shadow:
+      var(--site-shadow-strong),
+      inset 0 1px 0 var(--site-edge-highlight);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px) scale(0.98);
+    transform-origin: top right;
+    pointer-events: none;
+    transition:
+      opacity 0.18s var(--site-ease),
+      transform 0.18s var(--site-ease),
+      visibility 0.18s var(--site-ease);
+  }
+
+  .dr-lang[data-open] .dr-lang__menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .dr-lang__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.46rem 0.65rem;
+    border-radius: var(--site-radius);
+    text-decoration: none;
+    color: var(--sl-color-gray-1);
+    font-size: var(--sl-text-xs);
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      color 0.15s var(--site-ease),
+      background-color 0.15s var(--site-ease);
+  }
+
+  .dr-lang__option:hover {
     color: var(--sl-color-white);
+    background: color-mix(in srgb, var(--sl-color-accent) 9%, transparent);
+  }
+
+  .dr-lang__option:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -2px;
+  }
+
+  .dr-lang__option[data-active='true'] {
+    color: var(--sl-color-accent);
+    background: color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
+    font-weight: 600;
+  }
+
+  .dr-lang__check {
+    flex-shrink: 0;
+    color: var(--sl-color-accent);
   }
 </style>
