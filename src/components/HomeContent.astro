@@ -53,14 +53,14 @@ const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
       <div class="dr-hero__brand">
         <img src="/assets/home/dr-icon.png" alt="Daily Routines" width="52" height="52" class="dr-hero__icon" />
         <div class="dr-hero__titles">
-          <div class="dr-hero__title-row">
-            <h1 class="dr-hero__title">{copy.home.heroTitle}</h1>
-            <div class="dr-meta-inline" data-dr-meta-bar aria-live="polite">
-              <span class="dr-skeleton" style="width: 7.5rem; height: 1.35rem; border-radius: 9999px;"></span>
-            </div>
-          </div>
+          <h1 class="dr-hero__title">{copy.home.heroTitle}</h1>
           <p class="dr-hero__subtitle">{copy.home.heroSubtitle}</p>
         </div>
+      </div>
+
+      <div class="dr-meta-row" data-dr-meta-bar aria-live="polite">
+        <span class="dr-skeleton" style="width: 4.5rem; height: 1.45rem; border-radius: 9999px;"></span>
+        <span class="dr-skeleton" style="width: 3.8rem; height: 1.45rem; border-radius: 9999px;"></span>
       </div>
 
       <!-- 极简命令行风格复制条 -->
@@ -250,18 +250,23 @@ const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
             throw new Error('Invalid metadata');
           }
           const apiLabel = homeRoot.dataset.apiLabel ?? 'API';
-          const text = data.dalamudApiLevel
-            ? `v${data.assemblyVersion} · ${apiLabel} ${data.dalamudApiLevel}`
-            : `v${data.assemblyVersion}`;
 
           metaBar.innerHTML = '';
-          const pill = document.createElement('span');
-          pill.className = 'dr-meta-pill';
-          pill.textContent = text;
-          metaBar.append(pill);
+          const versionPill = document.createElement('span');
+          versionPill.className = 'dr-meta-pill';
+          versionPill.textContent = `v${data.assemblyVersion}`;
+          metaBar.append(versionPill);
+
+          if (data.dalamudApiLevel) {
+            const apiPill = document.createElement('span');
+            apiPill.className = 'dr-meta-pill';
+            apiPill.textContent = `${apiLabel} ${data.dalamudApiLevel}`;
+            metaBar.append(apiPill);
+          }
         })
         .catch(() => {
           metaBar.innerHTML = '';
+          metaBar.style.display = 'none';
         });
     }
 
@@ -303,17 +308,18 @@ const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
      ============================================================ */
 
   .dr-hero {
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    align-items: center;
+    gap: 1.75rem 2.25rem;
     padding-top: clamp(0.5rem, 2vw, 1.5rem);
   }
 
   .dr-hero__head {
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
-    max-width: 48rem;
+    gap: 1rem;
+    min-width: 0;
   }
 
   .dr-hero__brand {
@@ -334,16 +340,9 @@ const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
     min-width: 0;
   }
 
-  .dr-hero__title-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
   .dr-hero__title {
     margin: 0;
-    font-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.6rem);
+    font-size: clamp(1.85rem, 1.35rem + 1.8vw, 2.55rem);
     font-weight: 750;
     line-height: 1.12;
     letter-spacing: -0.03em;
@@ -356,22 +355,24 @@ const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
     color: var(--sl-color-gray-2);
   }
 
-  .dr-meta-inline {
-    display: inline-flex;
+  .dr-meta-row {
+    display: flex;
     align-items: center;
-    min-height: 1.4rem;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    min-height: 1.55rem;
   }
 
   :global(.dr-meta-pill) {
     display: inline-flex;
     align-items: center;
-    padding: 0.18rem 0.6rem;
+    padding: 0.16rem 0.56rem;
     border-radius: 9999px;
     border: 1px solid color-mix(in srgb, var(--sl-color-accent) 26%, var(--site-line));
-    background: color-mix(in srgb, var(--sl-color-accent) 10%, transparent);
+    background: color-mix(in srgb, var(--sl-color-accent) 9%, transparent);
     color: var(--sl-color-accent);
     font-family: var(--sl-font-mono);
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 600;
   }
 
@@ -730,6 +731,16 @@ const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
     border-top: 1px solid var(--site-line);
     font-size: 0.78rem;
     color: var(--sl-color-gray-2);
+  }
+
+  @media (max-width: 960px) {
+    .dr-hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dr-showcase {
+      max-width: 40rem;
+    }
   }
 
   @media (max-width: 900px) {

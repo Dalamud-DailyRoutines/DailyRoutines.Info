@@ -12,7 +12,7 @@ export interface SoilRepoItem {
 
 export const SOIL_COPY = {
   title: 'XIVLauncherCN (Soil)',
-  subtitle: '面向 Windows x64 的轻量、自维护开源《最终幻想14》国服启动器分支',
+  subtitle: '面向 Windows x64 的高性能、功能完备且开源《最终幻想14》国服社区启动器。',
   freeLine: '完全开源免费 · 无任何付费功能 · 谨防倒卖受骗',
   envTags: ['Windows 10 2004+ / 11 x64', '.NET 10', 'WPF', 'GPL-3.0'],
   hero: {
