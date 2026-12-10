@@ -302,4 +302,17 @@ function buildFallbackLocalizedPath(pathname: string, targetLocale: SiteLocale):
     flex-shrink: 0;
     color: var(--sl-color-accent);
   }
+
+  @media (max-width: 680px) {
+    .dr-lang__trigger {
+      width: 2.15rem;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .dr-lang__current,
+    .dr-lang__chevron {
+      display: none;
+    }
+  }
 </style>

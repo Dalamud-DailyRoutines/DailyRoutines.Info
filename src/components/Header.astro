@@ -225,6 +225,10 @@ const isDocsActive = currentPath.startsWith(docsHref);
     min-width: 0;
   }
 
+  .dr-header__left {
+    flex: 1;
+  }
+
   .dr-header__right {
     flex-shrink: 0;
   }
@@ -233,6 +237,9 @@ const isDocsActive = currentPath.startsWith(docsHref);
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
     text-decoration: none;
     font-size: clamp(0.96rem, 0.92rem + 0.2vw, 1.18rem);
     font-weight: 700;
@@ -241,10 +248,18 @@ const isDocsActive = currentPath.startsWith(docsHref);
   }
 
   .dr-site-title img {
+    flex-shrink: 0;
     width: 2rem;
     height: 2rem;
     border-radius: var(--site-radius-sm);
     object-fit: cover;
+  }
+
+  .dr-site-title span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .dr-top-nav {
@@ -310,6 +325,7 @@ const isDocsActive = currentPath.startsWith(docsHref);
 
   .dr-menu-btn {
     display: none;
+    flex-shrink: 0;
   }
 
   .dr-mobile-nav-panel {
@@ -370,6 +386,28 @@ const isDocsActive = currentPath.startsWith(docsHref);
     .dr-top-nav,
     .dr-social-links {
       display: none;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .dr-header__inner {
+      gap: 0.5rem;
+      padding-inline: 0.75rem;
+    }
+
+    .dr-header__left,
+    .dr-header__right {
+      gap: 0.35rem;
+    }
+
+    .dr-site-title {
+      gap: 0.45rem;
+      font-size: 0.94rem;
+    }
+
+    .dr-site-title img {
+      width: 1.75rem;
+      height: 1.75rem;
     }
   }
 </style>
