@@ -63,7 +63,7 @@ export const SOIL_COPY = {
     heading: '环境与注意事项',
     systemTitle: '运行环境',
     systemBody:
-      '仅支持 Windows 10 (2004+) / Windows 11 x64，不支持 Linux、macOS 与 Steam；依赖缺失请安装官方 .NET 10 Desktop Runtime (x64)。',
+      '仅支持 Windows 11 x64，不支持 Linux、macOS 与 Steam；依赖缺失请安装官方 .NET 10 Desktop Runtime (x64)。',
     syncTitle: '避免云同步占用',
     syncBody:
       '切勿将安装目录与 %APPDATA%\\XIVLauncherCN 纳入 OneDrive、群晖 Drive 等云盘同步范围，否则自动更新与数据库读写期间极易报错。'
