@@ -17,9 +17,7 @@ export const SOIL_COPY = {
   envTags: ['Windows 11 x64', '.NET 10', 'GPL-3.0'],
   hero: {
     downloadLabel: '下载最新版',
-    downloadSubFallback: '通过本站边缘节点加速下载',
     releasesFallbackLabel: 'GitHub Releases',
-    sourceLabel: 'GitHub 源码',
     changelogSummary: '更新说明',
     changelogLoading: '正在加载…',
     changelogEmpty: '暂无更新说明，可前往 GitHub Releases 查看。',
