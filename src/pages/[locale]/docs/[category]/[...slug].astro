@@ -62,7 +62,7 @@ export async function getStaticPaths() {
 }
 
 const { locale, siteData, category, article, translation, prev, next } = Astro.props;
-const { Content, headings } = await render(translation.entry);
+const { Content } = await render(translation.entry);
 const copy = SITE_COPY[locale];
 const categoryTitle = getLocalizedText(category.titles, locale);
 const currentPath = buildArticleLink(locale, category.slug, article.slug);
@@ -75,7 +75,7 @@ const currentPath = buildArticleLink(locale, category.slug, article.slug);
   currentPath={currentPath}
   categories={siteData.categories}
   activeCategorySlug={category.slug}
-  headings={headings}
+  readingMinutes={translation.readingMinutes}
   breadcrumbs={[
     { label: copy.nav.home, href: buildHomeLink(locale) },
     { label: copy.docs.overviewTitle, href: buildDocsHomeLink(locale) },
@@ -83,7 +83,6 @@ const currentPath = buildArticleLink(locale, category.slug, article.slug);
     { label: translation.title }
   ]}
   lastUpdated={translation.lastUpdated}
-  tags={translation.tags}
   prev={prev}
   next={next}
   isArticle={true}

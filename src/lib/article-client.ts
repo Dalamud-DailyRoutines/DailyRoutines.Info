@@ -1,3 +1,5 @@
+import { copyToClipboard, showToast } from './site-ui';
+
 function bindReadingProgress(): void {
   const root = document.documentElement;
   const progressBar = document.querySelector<HTMLElement>('.dr-reading-progress__bar');
@@ -188,66 +190,109 @@ function bindArticleVideos(): void {
   reduceMotion.addEventListener('change', applyReducedMotionState);
 }
 
-function bindTocActiveHighlight(): void {
-  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.dr-toc a[href^="#"]'));
-  if (tocLinks.length === 0) {
+function bindCodeCopyButtons(): void {
+  const main = document.querySelector<HTMLElement>('[data-docs-main]');
+  const copyLabel = main?.dataset.copyCode ?? '复制';
+  const copiedLabel = main?.dataset.codeCopied ?? '已复制';
+  const blocks = document.querySelectorAll<HTMLPreElement>('.dr-doc-content pre:not([data-dr-copy-init])');
+
+  for (const pre of blocks) {
+    pre.dataset.drCopyInit = '1';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'dr-code-block';
+    pre.parentNode?.insertBefore(wrapper, pre);
+    wrapper.append(pre);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dr-code-copy-btn';
+    btn.textContent = copyLabel;
+    btn.setAttribute('aria-label', copyLabel);
+
+    btn.addEventListener('click', () => {
+      const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+      btn.classList.add('is-copied');
+      btn.textContent = copiedLabel;
+
+      void copyToClipboard(code).then((ok) => {
+        if (ok) {
+          showToast({ message: copiedLabel, tone: 'success' });
+        } else {
+          btn.classList.remove('is-copied');
+          btn.textContent = copyLabel;
+        }
+      });
+
+      window.setTimeout(() => {
+        btn.classList.remove('is-copied');
+        btn.textContent = copyLabel;
+      }, 1800);
+    });
+
+    wrapper.append(btn);
+  }
+}
+
+function bindHeadingAnchors(): void {
+  const main = document.querySelector<HTMLElement>('[data-docs-main]');
+  const copiedMsg = main?.dataset.linkCopied ?? '已复制链接';
+  const headings = document.querySelectorAll<HTMLElement>(
+    '.dr-doc-content :is(h2, h3, h4)[id]:not([data-dr-anchor-init])'
+  );
+
+  for (const heading of headings) {
+    heading.dataset.drAnchorInit = '1';
+    heading.classList.add('dr-heading-anchor-host');
+
+    const anchor = document.createElement('button');
+    anchor.type = 'button';
+    anchor.className = 'dr-heading-anchor';
+    anchor.textContent = '#';
+    anchor.setAttribute('aria-label', copiedMsg);
+
+    anchor.addEventListener('click', () => {
+      const url = `${window.location.origin}${window.location.pathname}#${encodeURIComponent(heading.id)}`;
+      window.history.replaceState(null, '', `#${encodeURIComponent(heading.id)}`);
+      void copyToClipboard(url).then((ok) => {
+        if (ok) {
+          showToast({ message: copiedMsg, tone: 'success' });
+        }
+      });
+    });
+
+    heading.append(anchor);
+  }
+}
+
+function bindArticleShortcuts(): void {
+  const prevLink = document.querySelector<HTMLAnchorElement>('[data-pager-prev]');
+  const nextLink = document.querySelector<HTMLAnchorElement>('[data-pager-next]');
+
+  if (!prevLink && !nextLink) {
     return;
   }
 
-  const headingPairs = tocLinks
-    .map((link) => {
-      const id = decodeURIComponent(link.getAttribute('href')?.slice(1) ?? '');
-      const heading = id ? document.getElementById(id) : null;
-      return heading ? { link, heading } : null;
-    })
-    .filter((item): item is { link: HTMLAnchorElement; heading: HTMLElement } => item !== null);
-
-  if (headingPairs.length === 0) {
-    return;
-  }
-
-  const setActive = (targetLink: HTMLAnchorElement) => {
-    for (const { link } of headingPairs) {
-      if (link === targetLink) {
-        link.setAttribute('aria-current', 'true');
-      } else {
-        link.removeAttribute('aria-current');
-      }
-    }
-  };
-
-  let frameId = 0;
-  const syncActiveHeading = () => {
-    frameId = 0;
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    if (scrollable > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
-      setActive(headingPairs[headingPairs.length - 1].link);
+  window.addEventListener('keydown', (event) => {
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      document.activeElement instanceof HTMLInputElement ||
+      document.activeElement instanceof HTMLTextAreaElement ||
+      (document.activeElement as HTMLElement | null)?.isContentEditable ||
+      document.querySelector('dialog[open]')
+    ) {
       return;
     }
 
-    const offset = 110;
-    let active = headingPairs[0];
-    for (const pair of headingPairs) {
-      if (pair.heading.getBoundingClientRect().top <= offset) {
-        active = pair;
-      } else {
-        break;
-      }
+    if (event.key === '[' && prevLink) {
+      event.preventDefault();
+      prevLink.click();
+    } else if (event.key === ']' && nextLink) {
+      event.preventDefault();
+      nextLink.click();
     }
-
-    setActive(active.link);
-  };
-
-  const requestSync = () => {
-    if (frameId !== 0) {
-      return;
-    }
-    frameId = window.requestAnimationFrame(syncActiveHeading);
-  };
-
-  window.addEventListener('scroll', requestSync, { passive: true });
-  window.addEventListener('resize', requestSync, { passive: true });
-  syncActiveHeading();
+  });
 }
 
 function bindImageComparisons(): void {
@@ -492,7 +537,9 @@ function bindImageGalleries(): void {
 }
 
 bindReadingProgress();
-bindTocActiveHighlight();
+bindCodeCopyButtons();
+bindHeadingAnchors();
+bindArticleShortcuts();
 bindImageComparisons();
 bindImageGalleries();
 bindZoomableImages();

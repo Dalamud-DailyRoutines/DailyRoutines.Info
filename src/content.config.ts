@@ -11,7 +11,6 @@ export const collections = {
     schema: z.object({
       title: z.string().optional(),
       description: z.string().optional(),
-      tags: z.array(z.string()).optional(),
       date: z.coerce.date().optional()
     })
   })

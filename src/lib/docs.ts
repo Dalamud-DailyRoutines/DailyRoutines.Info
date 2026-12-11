@@ -15,9 +15,9 @@ export interface ArticleTranslation {
   localeKey: SiteLocale;
   title: string;
   description: string;
-  tags: string[];
   date: string;
   lastUpdated: string;
+  readingMinutes: number;
   entry: DocEntry;
 }
 
@@ -177,6 +177,21 @@ function buildExcerpt(markdown: string): string {
   return (paragraphs[0] ?? '').slice(0, 140);
 }
 
+function estimateReadingMinutes(markdown: string): number {
+  const plain = stripMarkdown(markdown);
+  if (!plain) {
+    return 1;
+  }
+
+  const cjkMatches = plain.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g);
+  const cjkCount = cjkMatches ? cjkMatches.length : 0;
+  const nonCjk = plain.replace(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/g, ' ');
+  const wordCount = nonCjk.split(/\s+/).filter(Boolean).length;
+  const minutes = cjkCount / 350 + wordCount / 200;
+
+  return Math.max(1, Math.ceil(minutes));
+}
+
 function compareVersionLabels(left: string, right: string): number {
   const normalize = (value: string) =>
     value.replace(/^[vV]/, '').split(/[^\d]+/).filter(Boolean).map(Number);
@@ -296,9 +311,9 @@ export async function getSiteDocsIndex(): Promise<SiteDocsIndex> {
         localeKey,
         title: entry.data.title?.trim() || baseName,
         description: entry.data.description?.trim() || buildExcerpt(entry.body ?? ''),
-        tags: entry.data.tags ?? [],
         date: entryDate,
         lastUpdated,
+        readingMinutes: estimateReadingMinutes(entry.body ?? ''),
         entry
       };
     }

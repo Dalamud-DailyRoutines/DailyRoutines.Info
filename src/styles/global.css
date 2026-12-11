@@ -67,7 +67,6 @@
   --sl-header-height: 3.75rem;
   --sl-nav-height: 3.75rem;
   --sl-sidebar-width: 17.5rem;
-  --sl-toc-width: 16.5rem;
 
   --sl-text-h1: clamp(1.9rem, 1.4rem + 1.6vw, 2.55rem);
   --sl-text-sm: 0.875rem;
@@ -249,18 +248,17 @@ a:hover {
 }
 
 /* ============================================================
-   文档三栏框架
+   文档两栏框架
    ============================================================ */
 
 .dr-docs-shell {
   display: grid;
-  grid-template-columns: var(--sl-sidebar-width) minmax(0, 1fr) var(--sl-toc-width);
+  grid-template-columns: var(--sl-sidebar-width) minmax(0, 1fr);
   gap: 1.5rem;
-  width: min(100%, 92rem);
+  width: min(100%, 80rem);
   margin-inline: auto;
   padding: 1.25rem clamp(1rem, 2vw, 1.75rem) 4rem;
   align-items: start;
-  view-transition-name: site-main;
 }
 
 .dr-docs-main {
@@ -268,6 +266,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  view-transition-name: docs-main;
 }
 
 .dr-content-card {
@@ -318,6 +317,14 @@ a:hover {
   color: var(--site-link);
 }
 
+.dr-page-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .dr-page-title {
   margin: 0;
   font-size: var(--sl-text-h1);
@@ -327,6 +334,54 @@ a:hover {
   text-wrap: balance;
 }
 
+.dr-copy-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-shrink: 0;
+  padding: 0.34rem 0.68rem;
+  border-radius: var(--site-radius);
+  border: 1px solid var(--site-line);
+  background: color-mix(in srgb, var(--site-bg-panel-strong) 70%, transparent);
+  color: var(--sl-color-gray-2);
+  font: inherit;
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 0.18s var(--site-ease),
+    border-color 0.18s var(--site-ease),
+    background-color 0.18s var(--site-ease);
+}
+
+.dr-copy-link-btn:hover {
+  color: var(--sl-color-white);
+  border-color: color-mix(in srgb, var(--sl-color-accent) 35%, var(--site-line));
+  background: var(--site-bg-panel-strong);
+}
+
+.dr-copy-link-btn__icon-check {
+  display: none;
+}
+
+.dr-copy-link-btn.is-copied {
+  color: #16a34a;
+  border-color: color-mix(in srgb, #16a34a 40%, var(--site-line));
+  background: color-mix(in srgb, #16a34a 10%, transparent);
+}
+
+.dr-copy-link-btn.is-copied .dr-copy-link-btn__icon-copy {
+  display: none;
+}
+
+.dr-copy-link-btn.is-copied .dr-copy-link-btn__icon-check {
+  display: inline-block;
+}
+
+.dr-page-meta__sep {
+  opacity: 0.55;
+}
+
 .dr-page-meta {
   display: flex;
   flex-wrap: wrap;
@@ -334,15 +389,6 @@ a:hover {
   gap: 0.65rem;
   font-size: var(--sl-text-xs);
   color: var(--sl-color-gray-3);
-}
-
-.dr-tag {
-  padding: 0.16rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid var(--site-line);
-  background: color-mix(in srgb, var(--sl-color-accent) 8%, transparent);
-  color: var(--sl-color-accent);
-  font-weight: 600;
 }
 
 /* ============================================================
@@ -363,6 +409,7 @@ a:hover {
     var(--site-shadow),
     inset 0 1px 0 var(--site-edge-highlight);
   padding: 1rem;
+  view-transition-name: docs-sidebar;
 }
 
 .dr-sidebar-group + .dr-sidebar-group {
@@ -455,7 +502,25 @@ a:hover {
 }
 
 .dr-pager-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+}
+
+.dr-pager-link--next .dr-pager-dir {
+  justify-content: flex-end;
+}
+
+.dr-pager-kbd {
+  padding: 0.05rem 0.34rem;
+  border-radius: var(--site-radius-sm);
+  border: 1px solid var(--site-line);
+  background: color-mix(in srgb, var(--sl-color-gray-5) 50%, transparent);
+  font-family: var(--sl-font-mono);
+  font-size: 0.7rem;
+  line-height: 1.3;
   color: var(--sl-color-gray-3);
 }
 
@@ -469,14 +534,46 @@ a:hover {
    移动端侧边栏抽屉
    ============================================================ */
 
-.dr-mobile-drawer {
+.dr-back-to-top {
+  position: fixed;
+  right: 1.35rem;
+  bottom: 1.35rem;
+  z-index: 38;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.45rem;
+  height: 2.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--site-line-strong);
+  background: var(--site-bg-panel-solid);
+  backdrop-filter: blur(var(--site-blur)) saturate(1.3);
+  -webkit-backdrop-filter: blur(var(--site-blur)) saturate(1.3);
+  box-shadow: var(--site-shadow-strong);
+  color: var(--sl-color-white);
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--site-ease),
+    border-color 0.18s var(--site-ease),
+    color 0.18s var(--site-ease);
+}
+
+.dr-back-to-top[hidden] {
   display: none;
 }
 
-@media (max-width: 1180px) {
-  .dr-docs-shell {
-    grid-template-columns: var(--sl-sidebar-width) minmax(0, 1fr);
-  }
+.dr-back-to-top:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--sl-color-accent) 45%, var(--site-line));
+  color: var(--sl-color-accent);
+}
+
+body.dr-drawer-open {
+  overflow: hidden;
+}
+
+.dr-mobile-drawer {
+  display: none;
 }
 
 @media (max-width: 860px) {
@@ -514,6 +611,19 @@ a:hover {
     grid-column: 1;
     text-align: left;
   }
+
+  .dr-pager-link--next .dr-pager-dir {
+    justify-content: flex-start;
+  }
+
+  .dr-pager-kbd {
+    display: none;
+  }
+
+  .dr-back-to-top {
+    right: 0.9rem;
+    bottom: 0.9rem;
+  }
 }
 
 /* ============================================================
@@ -521,7 +631,9 @@ a:hover {
    ============================================================ */
 
 ::view-transition-old(site-main),
-::view-transition-new(site-main) {
+::view-transition-new(site-main),
+::view-transition-old(docs-main),
+::view-transition-new(docs-main) {
   animation-duration: 0.22s;
   animation-timing-function: var(--site-ease);
 }
@@ -529,6 +641,10 @@ a:hover {
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(site-main),
   ::view-transition-new(site-main),
+  ::view-transition-old(docs-main),
+  ::view-transition-new(docs-main),
+  ::view-transition-old(docs-sidebar),
+  ::view-transition-new(docs-sidebar),
   ::view-transition-old(site-header),
   ::view-transition-new(site-header) {
     animation: none !important;

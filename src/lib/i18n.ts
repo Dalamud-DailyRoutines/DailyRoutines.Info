@@ -29,7 +29,6 @@ export interface CategoryMeta {
   slug: string;
   order: number;
   titles: Record<SiteLocale, string>;
-  descriptions: Record<SiteLocale, string>;
 }
 
 export const CATEGORY_CONFIGS: readonly CategoryMeta[] = [
@@ -41,11 +40,6 @@ export const CATEGORY_CONFIGS: readonly CategoryMeta[] = [
       root: '更新日志',
       ja: '更新履歴',
       ko: '업데이트 내역'
-    },
-    descriptions: {
-      root: '版本更新记录、新增模块与重要行为变更。',
-      ja: 'リリースノート、新規モジュール、重要な変更点です。',
-      ko: '버전 업데이트 기록, 신규 모듈, 중요한 동작 변경 사항을 정리했습니다.'
     }
   },
   {
@@ -56,11 +50,6 @@ export const CATEGORY_CONFIGS: readonly CategoryMeta[] = [
       root: '常见问题',
       ja: 'よくある質問',
       ko: '자주 묻는 질문'
-    },
-    descriptions: {
-      root: '常见问题、排查方案与日常使用说明。',
-      ja: 'よくある質問、トラブルシューティング、日常的な利用ガイドです。',
-      ko: '자주 묻는 질문, 문제 해결 방법, 일상적인 사용 가이드를 모았습니다.'
     }
   },
   {
@@ -71,11 +60,6 @@ export const CATEGORY_CONFIGS: readonly CategoryMeta[] = [
       root: '开发文档',
       ja: '開発ドキュメント',
       ko: '개발 문서'
-    },
-    descriptions: {
-      root: 'IPC 与开发集成相关说明。',
-      ja: 'IPC と開発連携に関する資料です。',
-      ko: 'IPC 및 개발 연동과 관련된 참고 자료입니다.'
     }
   },
   {
@@ -86,11 +70,6 @@ export const CATEGORY_CONFIGS: readonly CategoryMeta[] = [
       root: '其他内容',
       ja: 'その他',
       ko: '기타'
-    },
-    descriptions: {
-      root: '补充资料与其他整理内容。',
-      ja: '補足資料やその他の整理済みコンテンツです。',
-      ko: '보충 자료와 기타 정리된 콘텐츠입니다.'
     }
   }
 ];
@@ -127,6 +106,7 @@ export interface SiteUiCopy {
     cmdSoilRequirements: string;
     cmdSoilReleases: string;
     cmdDocs: string;
+    cmdCopyPageLink: string;
     cmdTheme: string;
   };
   toast: {
@@ -199,11 +179,25 @@ export interface SiteUiCopy {
   };
   docs: {
     overviewTitle: string;
-    overviewDesc: string;
-    introTitle: string;
     articleListTitle: string;
     emptyCategory: string;
-    onThisPage: string;
+    emptyCategoryAction: string;
+    filterPlaceholder: string;
+    clearFilters: string;
+    filterEmptyTitle: string;
+    filterEmptyDesc: string;
+    matchCount: string;
+    copyLink: string;
+    linkCopied: string;
+    copyCode: string;
+    codeCopied: string;
+    readingTime: string;
+    backToTop: string;
+    expandMore: string;
+    collapseList: string;
+    overviewStats: string;
+    quickSearchHint: string;
+    toggleCategory: string;
     lastUpdated: string;
     prev: string;
     next: string;
@@ -249,6 +243,7 @@ export const SITE_COPY: Record<SiteLocale, SiteUiCopy> = {
       cmdSoilRequirements: '查看 Soil 环境与防云同步提示',
       cmdSoilReleases: '打开 Soil GitHub Releases',
       cmdDocs: '进入文档中心',
+      cmdCopyPageLink: '复制当前页面链接',
       cmdTheme: '切换浅色 / 深色主题'
     },
     toast: {
@@ -338,11 +333,25 @@ export const SITE_COPY: Record<SiteLocale, SiteUiCopy> = {
     },
     docs: {
       overviewTitle: '文档中心',
-      overviewDesc: 'Daily Routines 的常见问题、更新日志、开发资料与补充内容。',
-      introTitle: '分类说明',
       articleListTitle: '文章列表',
       emptyCategory: '当前分类暂时还没有文章。',
-      onThisPage: '本页目录',
+      emptyCategoryAction: '返回文档中心',
+      filterPlaceholder: '筛选当前分类文章...',
+      clearFilters: '重置',
+      filterEmptyTitle: '无匹配文章',
+      filterEmptyDesc: '请尝试更换关键词或重置筛选条件。',
+      matchCount: '篇',
+      copyLink: '复制链接',
+      linkCopied: '已复制链接',
+      copyCode: '复制',
+      codeCopied: '已复制',
+      readingTime: '分钟阅读',
+      backToTop: '返回顶部',
+      expandMore: '展开其余 {count} 篇',
+      collapseList: '收起',
+      overviewStats: '{categories} 个分区 · {articles} 篇文章',
+      quickSearchHint: '搜索文档、模块或执行快捷指令...',
+      toggleCategory: '展开或收起分区',
       lastUpdated: '最后更新',
       prev: '上一篇',
       next: '下一篇'
@@ -386,6 +395,7 @@ export const SITE_COPY: Record<SiteLocale, SiteUiCopy> = {
       cmdSoilRequirements: '動作環境と注意点を見る',
       cmdSoilReleases: 'GitHub Releases を開く',
       cmdDocs: 'ドキュメントへ',
+      cmdCopyPageLink: 'このページのリンクをコピー',
       cmdTheme: 'ライト / ダークテーマを切替'
     },
     toast: {
@@ -475,11 +485,25 @@ export const SITE_COPY: Record<SiteLocale, SiteUiCopy> = {
     },
     docs: {
       overviewTitle: 'ドキュメント',
-      overviewDesc: 'Daily Routines の FAQ、更新履歴、開発資料、補足情報。',
-      introTitle: '概要',
       articleListTitle: '記事一覧',
       emptyCategory: 'このカテゴリにはまだ記事がありません。',
-      onThisPage: '目次',
+      emptyCategoryAction: 'ドキュメントへ戻る',
+      filterPlaceholder: 'このカテゴリ内を検索...',
+      clearFilters: 'リセット',
+      filterEmptyTitle: '一致する記事がありません',
+      filterEmptyDesc: 'キーワードを変更するかフィルターをリセットしてください。',
+      matchCount: '件',
+      copyLink: 'リンクをコピー',
+      linkCopied: 'コピーしました',
+      copyCode: 'コピー',
+      codeCopied: 'コピー済み',
+      readingTime: '分で読めます',
+      backToTop: 'トップへ戻る',
+      expandMore: '残り {count} 件を表示',
+      collapseList: '折りたたむ',
+      overviewStats: '{categories} カテゴリ · {articles} 記事',
+      quickSearchHint: 'ドキュメント検索やコマンド実行...',
+      toggleCategory: 'カテゴリを開閉',
       lastUpdated: '最終更新',
       prev: '前の記事',
       next: '次の記事'
@@ -523,6 +547,7 @@ export const SITE_COPY: Record<SiteLocale, SiteUiCopy> = {
       cmdSoilRequirements: '시스템 요구사항 보기',
       cmdSoilReleases: 'GitHub Releases 열기',
       cmdDocs: '문서 센터로 이동',
+      cmdCopyPageLink: '현재 페이지 링크 복사',
       cmdTheme: '라이트 / 다크 테마 전환'
     },
     toast: {
@@ -612,11 +637,25 @@ export const SITE_COPY: Record<SiteLocale, SiteUiCopy> = {
     },
     docs: {
       overviewTitle: '문서',
-      overviewDesc: 'Daily Routines 의 FAQ, 업데이트 내역, 개발 자료, 보충 정보.',
-      introTitle: '개요',
       articleListTitle: '문서 목록',
       emptyCategory: '이 분류에는 아직 문서가 없습니다.',
-      onThisPage: '목차',
+      emptyCategoryAction: '문서 센터로 돌아가기',
+      filterPlaceholder: '현재 분류 내 문서 필터...',
+      clearFilters: '초기화',
+      filterEmptyTitle: '일치하는 문서가 없습니다',
+      filterEmptyDesc: '검색어를 변경하거나 필터를 초기화해 주세요.',
+      matchCount: '개',
+      copyLink: '링크 복사',
+      linkCopied: '링크 복사됨',
+      copyCode: '복사',
+      codeCopied: '복사됨',
+      readingTime: '분 소요',
+      backToTop: '맨 위로',
+      expandMore: '나머지 {count}개 더 보기',
+      collapseList: '접기',
+      overviewStats: '{categories}개 분류 · {articles}개 문서',
+      quickSearchHint: '문서 검색 또는 빠른 명령 실행...',
+      toggleCategory: '분류 펼치기/접기',
       lastUpdated: '최근 수정',
       prev: '이전 문서',
       next: '다음 문서'

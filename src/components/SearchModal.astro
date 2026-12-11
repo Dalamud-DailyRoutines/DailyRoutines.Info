@@ -1,6 +1,12 @@
 ---
-import { buildAuthorsLink, buildDocsHomeLink, buildHomeLink, buildSoilLink } from '../lib/docs';
-import { SITE_COPY, type SiteLocale } from '../lib/i18n';
+import {
+  buildAuthorsLink,
+  buildCategoryLink,
+  buildDocsHomeLink,
+  buildHomeLink,
+  buildSoilLink
+} from '../lib/docs';
+import { CATEGORY_CONFIGS, SITE_COPY, type SiteLocale } from '../lib/i18n';
 
 interface Props {
   locale: SiteLocale;
@@ -94,6 +100,23 @@ const commandPayloads = [
     href: buildDocsHomeLink(locale),
     contexts: ['dr', 'soil', 'docs']
   },
+  ...CATEGORY_CONFIGS.map((cat) => ({
+    id: `docs-cat-${cat.slug}`,
+    title: `${copy.nav.docs} · ${cat.titles[locale]}`,
+    desc: buildCategoryLink(locale, cat.slug),
+    keywords: `docs ${cat.slug} ${cat.titles[locale]}`,
+    action: 'navigate',
+    href: buildCategoryLink(locale, cat.slug),
+    contexts: ['docs', 'dr']
+  })),
+  {
+    id: 'copy-page-url',
+    title: copy.search.cmdCopyPageLink,
+    desc: copy.docs.copyLink,
+    keywords: 'copy url link share 复制 链接 分享',
+    action: 'copy-url',
+    contexts: ['docs', 'dr', 'soil']
+  },
   {
     id: 'toggle-theme',
     title: copy.search.cmdTheme,
@@ -111,6 +134,7 @@ const commandPayloads = [
   data-placeholder={copy.search.placeholder}
   data-is-dev={import.meta.env.DEV ? 'true' : 'false'}
   data-copied-msg={copy.toast.copiedRepo}
+  data-copied-url-msg={copy.docs.linkCopied}
   data-copy-failed-msg={copy.toast.copyFailed}
   data-msg-light={copy.toast.themeSwitchedLight}
   data-msg-dark={copy.toast.themeSwitchedDark}
@@ -177,7 +201,7 @@ const commandPayloads = [
     title: string;
     desc: string;
     keywords: string;
-    action: 'copy-repo' | 'navigate' | 'download-soil' | 'external' | 'toggle-theme';
+    action: 'copy-repo' | 'copy-url' | 'navigate' | 'download-soil' | 'external' | 'toggle-theme';
     href?: string;
     contexts: string[];
   }
@@ -241,6 +265,18 @@ const commandPayloads = [
         showToast({
           message: ok
             ? (root?.dataset.copiedMsg ?? '已复制插件库链')
+            : (root?.dataset.copyFailedMsg ?? '复制失败'),
+          tone: ok ? 'success' : 'warning'
+        });
+      });
+      return;
+    }
+
+    if (cmd.action === 'copy-url') {
+      void copyToClipboard(window.location.href).then((ok) => {
+        showToast({
+          message: ok
+            ? (root?.dataset.copiedUrlMsg ?? '已复制链接')
             : (root?.dataset.copyFailedMsg ?? '复制失败'),
           tone: ok ? 'success' : 'warning'
         });
@@ -472,7 +508,7 @@ const commandPayloads = [
       !(document.activeElement instanceof HTMLTextAreaElement) &&
       !(document.activeElement as HTMLElement | null)?.isContentEditable
     ) {
-      const localFilter = document.querySelector<HTMLInputElement>('[data-authors-search]');
+      const localFilter = document.querySelector<HTMLInputElement>('[data-authors-search], [data-docs-filter]');
       if (localFilter) {
         return;
       }

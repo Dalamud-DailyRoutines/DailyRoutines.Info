@@ -1,6 +1,5 @@
 ---
 title: 本体 IPC 一览
-tags: [开发, IPC]
 ---
 
 ## IsModuleEnabled

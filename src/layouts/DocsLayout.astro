@@ -1,7 +1,5 @@
 ---
-import type { MarkdownHeading } from 'astro';
 import Sidebar from '../components/Sidebar.astro';
-import TableOfContents from '../components/TableOfContents.astro';
 import type { CategoryData } from '../lib/docs';
 import { SITE_COPY, type SiteLocale } from '../lib/i18n';
 import BaseLayout from './BaseLayout.astro';
@@ -23,10 +21,9 @@ interface Props {
   currentPath: string;
   categories: CategoryData[];
   activeCategorySlug?: string;
-  headings?: MarkdownHeading[];
   breadcrumbs?: BreadcrumbItem[];
   lastUpdated?: string;
-  tags?: string[];
+  readingMinutes?: number;
   prev?: PagerLink;
   next?: PagerLink;
   isArticle?: boolean;
@@ -40,10 +37,9 @@ const {
   currentPath,
   categories,
   activeCategorySlug,
-  headings = [],
   breadcrumbs = [],
   lastUpdated,
-  tags = [],
+  readingMinutes,
   prev,
   next,
   isArticle = false,
@@ -75,6 +71,7 @@ const formattedDate = lastUpdated ? lastUpdated.slice(0, 10) : '';
       categories={categories}
       currentPath={currentPath}
       activeCategorySlug={activeCategorySlug}
+      isMobileDrawer={true}
     />
   </div>
 
@@ -86,7 +83,13 @@ const formattedDate = lastUpdated ? lastUpdated.slice(0, 10) : '';
       activeCategorySlug={activeCategorySlug}
     />
 
-    <main class="dr-docs-main">
+    <main
+      class="dr-docs-main"
+      data-docs-main
+      data-copy-code={copy.copyCode}
+      data-code-copied={copy.codeCopied}
+      data-link-copied={copy.linkCopied}
+    >
       <header class="dr-content-card dr-title-card">
         <div class="dr-page-header">
           {breadcrumbs.length > 0 && (
@@ -100,26 +103,47 @@ const formattedDate = lastUpdated ? lastUpdated.slice(0, 10) : '';
             </nav>
           )}
 
-          <h1 class="dr-page-title">{title}</h1>
+          <div class="dr-page-title-row">
+            <h1 class="dr-page-title">{title}</h1>
 
-          {(formattedDate || tags.length > 0) && (
+            {isArticle && (
+              <button
+                type="button"
+                class="dr-copy-link-btn"
+                data-copy-page-link
+                data-default-label={copy.copyLink}
+                data-copied-label={copy.linkCopied}
+                aria-label={copy.copyLink}
+              >
+                <svg class="dr-copy-link-btn__icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <svg class="dr-copy-link-btn__icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span data-copy-label>{copy.copyLink}</span>
+              </button>
+            )}
+          </div>
+
+          {(formattedDate || readingMinutes) && (
             <div class="dr-page-meta">
               {formattedDate && (
                 <span>
                   {copy.lastUpdated}: <time datetime={lastUpdated}>{formattedDate}</time>
                 </span>
               )}
-              {tags.map((tag) => (
-                <span class="dr-tag">{tag}</span>
-              ))}
+              {isArticle && readingMinutes && (
+                <span class="dr-page-meta__sep" aria-hidden="true">·</span>
+              )}
+              {isArticle && readingMinutes && (
+                <span>{readingMinutes} {copy.readingTime}</span>
+              )}
             </div>
           )}
         </div>
       </header>
-
-      {isArticle && headings.length > 0 && (
-        <TableOfContents locale={locale} headings={headings} variant="mobile" />
-      )}
 
       <article class="dr-content-card" data-pagefind-body={isArticle ? '' : undefined}>
         <div class="dr-doc-content">
@@ -130,27 +154,40 @@ const formattedDate = lastUpdated ? lastUpdated.slice(0, 10) : '';
       {(prev || next) && (
         <nav class="dr-pager" aria-label="Pagination">
           {prev && (
-            <a href={prev.href} class="dr-pager-link">
-              <span class="dr-pager-dir">← {copy.prev}</span>
+            <a href={prev.href} class="dr-pager-link" data-pager-prev>
+              <span class="dr-pager-dir">
+                <span>← {copy.prev}</span>
+                <kbd class="dr-pager-kbd">[</kbd>
+              </span>
               <span class="dr-pager-title">{prev.title}</span>
             </a>
           )}
           {next && (
-            <a href={next.href} class="dr-pager-link dr-pager-link--next">
-              <span class="dr-pager-dir">{copy.next} →</span>
+            <a href={next.href} class="dr-pager-link dr-pager-link--next" data-pager-next>
+              <span class="dr-pager-dir">
+                <kbd class="dr-pager-kbd">]</kbd>
+                <span>{copy.next} →</span>
+              </span>
               <span class="dr-pager-title">{next.title}</span>
             </a>
           )}
         </nav>
       )}
     </main>
-
-    {isArticle ? (
-      <TableOfContents locale={locale} headings={headings} variant="desktop" />
-    ) : (
-      <div />
-    )}
   </div>
+
+  <button
+    type="button"
+    class="dr-back-to-top"
+    data-back-to-top
+    aria-label={copy.backToTop}
+    title={copy.backToTop}
+    hidden
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m18 15-6-6-6 6" />
+    </svg>
+  </button>
 
   {isArticle && (
     <div class="dr-media-overlay" hidden tabindex="-1" role="dialog" aria-modal="true">
@@ -159,22 +196,101 @@ const formattedDate = lastUpdated ? lastUpdated.slice(0, 10) : '';
   )}
 
   <script>
+    import { copyToClipboard, showToast } from '../lib/site-ui';
+
     const menuBtn = document.querySelector<HTMLButtonElement>('[data-mobile-menu-toggle]');
     const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
 
+    const setDrawerOpen = (open: boolean, restoreFocus = false) => {
+      if (!drawer) {
+        return;
+      }
+      drawer.dataset.open = open ? 'true' : 'false';
+      menuBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('dr-drawer-open', open);
+      if (!open && restoreFocus) {
+        menuBtn?.focus();
+      }
+    };
+
     menuBtn?.addEventListener('click', () => {
-      if (!drawer) return;
-      const isOpen = drawer.dataset.open === 'true';
-      drawer.dataset.open = isOpen ? 'false' : 'true';
-      menuBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+      if (!drawer) {
+        return;
+      }
+      setDrawerOpen(drawer.dataset.open !== 'true');
     });
 
     drawer?.addEventListener('click', (event) => {
+      if (event.target === drawer) {
+        setDrawerOpen(false, true);
+        return;
+      }
       if ((event.target as HTMLElement).closest('a')) {
-        drawer.dataset.open = 'false';
-        menuBtn?.setAttribute('aria-expanded', 'false');
+        setDrawerOpen(false);
       }
     });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && drawer?.dataset.open === 'true') {
+        setDrawerOpen(false, true);
+      }
+    });
+
+    const copyLinkBtn = document.querySelector<HTMLButtonElement>('[data-copy-page-link]');
+    copyLinkBtn?.addEventListener('click', () => {
+      const defaultLabel = copyLinkBtn.dataset.defaultLabel ?? '复制链接';
+      const copiedLabel = copyLinkBtn.dataset.copiedLabel ?? '已复制链接';
+      const labelEl = copyLinkBtn.querySelector<HTMLElement>('[data-copy-label]');
+
+      copyLinkBtn.classList.add('is-copied');
+      if (labelEl) {
+        labelEl.textContent = copiedLabel;
+      }
+
+      void copyToClipboard(window.location.href).then((ok) => {
+        if (ok) {
+          showToast({ message: copiedLabel, tone: 'success' });
+        } else {
+          copyLinkBtn.classList.remove('is-copied');
+          if (labelEl) {
+            labelEl.textContent = defaultLabel;
+          }
+        }
+      });
+
+      window.setTimeout(() => {
+        copyLinkBtn.classList.remove('is-copied');
+        if (labelEl) {
+          labelEl.textContent = defaultLabel;
+        }
+      }, 2000);
+    });
+
+    const backToTopBtn = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+    if (backToTopBtn) {
+      let frameId = 0;
+      const syncVisibility = () => {
+        frameId = 0;
+        const shouldShow = window.scrollY > 420;
+        backToTopBtn.hidden = !shouldShow;
+      };
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (frameId === 0) {
+            frameId = window.requestAnimationFrame(syncVisibility);
+          }
+        },
+        { passive: true }
+      );
+
+      backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      syncVisibility();
+    }
   </script>
 
   {isArticle && (

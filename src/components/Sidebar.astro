@@ -17,43 +17,56 @@ interface Props {
   categories: CategoryData[];
   currentPath: string;
   activeCategorySlug?: string;
+  isMobileDrawer?: boolean;
 }
 
-const { locale, categories, currentPath, activeCategorySlug } = Astro.props;
+const {
+  locale,
+  categories,
+  currentPath,
+  activeCategorySlug,
+  isMobileDrawer = false
+} = Astro.props;
+
 const copy = SITE_COPY[locale].nav;
+const docsCopy = SITE_COPY[locale].docs;
 const homeHref = buildHomeLink(locale);
 const soilHref = buildSoilLink();
 const authorsHref = buildAuthorsLink(locale);
 const docsHref = buildDocsHomeLink(locale);
+const INITIAL_LIMIT = 12;
 ---
 
-<aside class="dr-sidebar" aria-label={copy.sidebarCategories}>
-  <div class="dr-sidebar-group">
-    <h2 class="dr-sidebar-heading">{copy.sidebarEntry}</h2>
-    <ul class="dr-sidebar-list">
-      <li>
-        <a href={homeHref} class="dr-sidebar-link" aria-current={currentPath === homeHref ? 'page' : undefined}>
-          <span>{copy.dailyRoutines}</span>
-        </a>
-      </li>
-      {locale === 'root' && (
+<aside class="dr-sidebar" aria-label={copy.sidebarCategories} data-sidebar>
+  {isMobileDrawer && (
+    <div class="dr-sidebar-group">
+      <h2 class="dr-sidebar-heading">{copy.sidebarEntry}</h2>
+      <ul class="dr-sidebar-list">
         <li>
-          <a href={soilHref} class="dr-sidebar-link" aria-current={currentPath.startsWith(soilHref) ? 'page' : undefined}>
-            <span>{copy.soil}</span>
+          <a href={homeHref} class="dr-sidebar-link" aria-current={currentPath === homeHref ? 'page' : undefined}>
+            <span>{copy.dailyRoutines}</span>
           </a>
         </li>
-      )}
-      <li>
-        <a href={authorsHref} class="dr-sidebar-link" aria-current={currentPath.startsWith(authorsHref) ? 'page' : undefined}>
-          <span>{copy.authors}</span>
-        </a>
-      </li>
-      <li>
-        <a href={docsHref} class="dr-sidebar-link" aria-current={currentPath === docsHref ? 'page' : undefined}>
-          <span>{copy.docs}</span>
-        </a>
-      </li>
-    </ul>
+        {locale === 'root' && (
+          <li>
+            <a href={soilHref} class="dr-sidebar-link" aria-current={currentPath.startsWith(soilHref) ? 'page' : undefined}>
+              <span>{copy.soil}</span>
+            </a>
+          </li>
+        )}
+        <li>
+          <a href={authorsHref} class="dr-sidebar-link" aria-current={currentPath.startsWith(authorsHref) ? 'page' : undefined}>
+            <span>{copy.authors}</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  )}
+
+  <div class="dr-sidebar-group">
+    <a href={docsHref} class="dr-sidebar-link dr-sidebar-overview" aria-current={currentPath === docsHref ? 'page' : undefined}>
+      <span>{copy.docs}</span>
+    </a>
   </div>
 
   <div class="dr-sidebar-group">
@@ -64,24 +77,49 @@ const docsHref = buildDocsHomeLink(locale);
         const categoryHref = buildCategoryLink(locale, category.slug);
         const isCurrentCategory = currentPath === categoryHref;
         const isExpanded = activeCategorySlug === category.slug;
-        return (
-          <li>
-            <a
-              href={categoryHref}
-              class="dr-sidebar-link"
-              aria-current={isCurrentCategory ? 'page' : undefined}
-            >
-              <span>{getLocalizedText(category.titles, locale)}</span>
-              <span class="dr-sidebar-count">{visibleArticles.length}</span>
-            </a>
+        const activeArticleIndex = visibleArticles.findIndex(
+          (article) => currentPath === buildArticleLink(locale, category.slug, article.slug)
+        );
+        const shouldCollapseLong =
+          visibleArticles.length > INITIAL_LIMIT && activeArticleIndex < INITIAL_LIMIT;
+        const hiddenCount = shouldCollapseLong ? visibleArticles.length - INITIAL_LIMIT : 0;
+        const expandLabel = docsCopy.expandMore.replace('{count}', String(hiddenCount));
 
-            {isExpanded && visibleArticles.length > 0 && (
-              <ul class="dr-sidebar-sublist">
-                {visibleArticles.map((article) => {
+        return (
+          <li class="dr-sidebar-cat" data-sidebar-cat>
+            <div class="dr-sidebar-cat__row">
+              <a
+                href={categoryHref}
+                class="dr-sidebar-link dr-sidebar-cat__link"
+                aria-current={isCurrentCategory ? 'page' : undefined}
+              >
+                <span>{getLocalizedText(category.titles, locale)}</span>
+                <span class="dr-sidebar-count">{visibleArticles.length}</span>
+              </a>
+
+              {visibleArticles.length > 0 && (
+                <button
+                  type="button"
+                  class="dr-sidebar-toggle"
+                  data-sidebar-toggle
+                  aria-expanded={isExpanded ? 'true' : 'false'}
+                  aria-label={`${docsCopy.toggleCategory}: ${getLocalizedText(category.titles, locale)}`}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              )}
+            </div>
+
+            {visibleArticles.length > 0 && (
+              <ul class="dr-sidebar-sublist" data-sidebar-sublist hidden={!isExpanded}>
+                {visibleArticles.map((article, idx) => {
                   const translation = article.translations[locale] ?? article.translations.root!;
                   const articleHref = buildArticleLink(locale, category.slug, article.slug);
+                  const isHiddenItem = shouldCollapseLong && idx >= INITIAL_LIMIT;
                   return (
-                    <li>
+                    <li data-sidebar-extra={isHiddenItem ? '' : undefined} hidden={isHiddenItem}>
                       <a
                         href={articleHref}
                         class="dr-sidebar-link dr-sidebar-link--sub"
@@ -92,6 +130,21 @@ const docsHref = buildDocsHomeLink(locale);
                     </li>
                   );
                 })}
+
+                {hiddenCount > 0 && (
+                  <li>
+                    <button
+                      type="button"
+                      class="dr-sidebar-more-btn"
+                      data-sidebar-more
+                      data-expand-label={expandLabel}
+                      data-collapse-label={docsCopy.collapseList}
+                      aria-expanded="false"
+                    >
+                      {expandLabel}
+                    </button>
+                  </li>
+                )}
               </ul>
             )}
           </li>
@@ -101,7 +154,102 @@ const docsHref = buildDocsHomeLink(locale);
   </div>
 </aside>
 
+<script>
+  const sidebars = document.querySelectorAll<HTMLElement>('[data-sidebar]');
+  for (const sidebar of sidebars) {
+    if (sidebar.dataset.drInit === '1') {
+      continue;
+    }
+    sidebar.dataset.drInit = '1';
+
+    sidebar.querySelectorAll<HTMLButtonElement>('[data-sidebar-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const container = btn.closest<HTMLElement>('[data-sidebar-cat]');
+        const sublist = container?.querySelector<HTMLElement>('[data-sidebar-sublist]');
+        if (!sublist) {
+          return;
+        }
+        const nextExpanded = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(nextExpanded));
+        sublist.hidden = !nextExpanded;
+      });
+    });
+
+    sidebar.querySelectorAll<HTMLButtonElement>('[data-sidebar-more]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sublist = btn.closest<HTMLElement>('[data-sidebar-sublist]');
+        if (!sublist) {
+          return;
+        }
+        const nextExpanded = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(nextExpanded));
+        sublist.querySelectorAll<HTMLElement>('[data-sidebar-extra]').forEach((item) => {
+          item.hidden = !nextExpanded;
+        });
+        btn.textContent = nextExpanded
+          ? (btn.dataset.collapseLabel ?? '收起')
+          : (btn.dataset.expandLabel ?? '展开');
+      });
+    });
+
+    const activeLink = sidebar.querySelector<HTMLElement>('.dr-sidebar-link[aria-current="page"]');
+    if (activeLink) {
+      window.requestAnimationFrame(() => {
+        activeLink.scrollIntoView({ block: 'nearest' });
+      });
+    }
+  }
+</script>
+
 <style>
+  .dr-sidebar-overview {
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  .dr-sidebar-cat__row {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+
+  .dr-sidebar-cat__link {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dr-sidebar-toggle {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--site-radius-sm);
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+    transition:
+      background-color 0.18s var(--site-ease),
+      color 0.18s var(--site-ease),
+      transform 0.18s var(--site-ease);
+  }
+
+  .dr-sidebar-toggle:hover {
+    background: color-mix(in srgb, var(--sl-color-accent) 10%, transparent);
+    color: var(--sl-color-white);
+  }
+
+  .dr-sidebar-toggle[aria-expanded='true'] svg {
+    transform: rotate(90deg);
+  }
+
+  .dr-sidebar-toggle svg {
+    transition: transform 0.18s var(--site-ease);
+  }
+
   .dr-sidebar-sublist {
     list-style: none;
     margin: 0.25rem 0 0.5rem 0.7rem;
@@ -110,6 +258,10 @@ const docsHref = buildDocsHomeLink(locale);
     display: flex;
     flex-direction: column;
     gap: 0.12rem;
+  }
+
+  .dr-sidebar-sublist[hidden] {
+    display: none;
   }
 
   .dr-sidebar-link--sub {
@@ -121,5 +273,25 @@ const docsHref = buildDocsHomeLink(locale);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .dr-sidebar-more-btn {
+    width: 100%;
+    margin-top: 0.15rem;
+    padding: 0.32rem 0.55rem;
+    border: 0;
+    border-radius: var(--site-radius-sm);
+    background: transparent;
+    color: var(--sl-color-accent);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.18s var(--site-ease);
+  }
+
+  .dr-sidebar-more-btn:hover {
+    background: color-mix(in srgb, var(--sl-color-accent) 8%, transparent);
   }
 </style>

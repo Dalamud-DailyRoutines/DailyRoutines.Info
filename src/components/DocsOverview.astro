@@ -17,46 +17,101 @@ const { locale, siteData } = Astro.props;
 const copy = SITE_COPY[locale];
 const changelog = siteData.categories.find((item) => item.slug === 'changelog');
 const latestArticles = getVisibleArticles(changelog?.articles ?? [], locale).slice(0, 8);
+const totalArticles = siteData.categories.reduce(
+  (sum, category) => sum + getVisibleArticles(category.articles, locale).length,
+  0
+);
+const statsText = copy.docs.overviewStats
+  .replace('{categories}', String(siteData.categories.length))
+  .replace('{articles}', String(totalArticles));
 ---
 
 <div class="dr-docs-overview">
-  <p class="dr-overview-intro">{copy.docs.overviewDesc}</p>
+  <button type="button" class="dr-overview-search" data-docs-open-search>
+    <span class="dr-overview-search__left">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <span>{copy.docs.quickSearchHint}</span>
+    </span>
+    <span class="dr-overview-search__right">
+      <span class="dr-overview-search__stats">{statsText}</span>
+      <kbd>Ctrl K</kbd>
+    </span>
+  </button>
 
-  <section>
-    <h2>{copy.home.categories}</h2>
+  <section class="dr-overview-section">
+    <div class="dr-overview-section__head">
+      <h2>{copy.home.categories}</h2>
+    </div>
     <div class="dr-overview-grid">
       {siteData.categories.map((category) => {
-        const count = getVisibleArticles(category.articles, locale).length;
+        const visible = getVisibleArticles(category.articles, locale);
+        const recent = visible.slice(0, 2);
+        const categoryHref = buildCategoryLink(locale, category.slug);
         return (
-          <a href={buildCategoryLink(locale, category.slug)} class="dr-overview-card">
-            <div class="dr-overview-card__top">
+          <article class="dr-overview-card">
+            <a href={categoryHref} class="dr-overview-card__head">
               <strong>{getLocalizedText(category.titles, locale)}</strong>
-              <span>{count} {copy.home.articleCount}</span>
-            </div>
-            <p>{getLocalizedText(category.descriptions, locale)}</p>
-          </a>
+              <span class="dr-overview-card__count">{visible.length} {copy.home.articleCount}</span>
+            </a>
+
+            {recent.length === 0 ? (
+              <p class="dr-overview-card__empty">{copy.docs.emptyCategory}</p>
+            ) : (
+              <ul class="dr-overview-card__recent">
+                {recent.map((article) => {
+                  const translation = article.translations[locale] ?? article.translations.root!;
+                  return (
+                    <li>
+                      <a href={buildArticleLink(locale, category.slug, article.slug)}>
+                        <span>{translation.title}</span>
+                        {article.date && <time datetime={article.date}>{article.date}</time>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </article>
         );
       })}
     </div>
   </section>
 
-  <section>
-    <h2>{copy.home.latest}</h2>
-    <ul class="dr-overview-list">
-      {latestArticles.map((article) => {
-        const translation = article.translations[locale] ?? article.translations.root!;
-        return (
-          <li>
-            <a href={buildArticleLink(locale, 'changelog', article.slug)}>
-              {translation.title}
-            </a>
-            {article.date && <span> · {article.date}</span>}
-          </li>
-        );
-      })}
-    </ul>
-  </section>
+  {latestArticles.length > 0 && (
+    <section class="dr-overview-section">
+      <div class="dr-overview-section__head">
+        <h2>{copy.home.latest}</h2>
+        <a href={buildCategoryLink(locale, 'changelog')} class="dr-overview-more">
+          {copy.home.viewAllChangelog} →
+        </a>
+      </div>
+      <ul class="dr-overview-list">
+        {latestArticles.map((article) => {
+          const translation = article.translations[locale] ?? article.translations.root!;
+          return (
+            <li>
+              <a href={buildArticleLink(locale, 'changelog', article.slug)} class="dr-overview-row">
+                <span class="dr-overview-row__title">{translation.title}</span>
+                {article.date && <time datetime={article.date} class="dr-overview-row__date">{article.date}</time>}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
 </div>
+
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>('[data-docs-open-search]');
+  trigger?.addEventListener('click', () => {
+    const headerTrigger = document.querySelector<HTMLButtonElement>('[data-search-open]');
+    headerTrigger?.click();
+  });
+</script>
 
 <style>
   .dr-docs-overview {
@@ -65,63 +120,244 @@ const latestArticles = getVisibleArticles(changelog?.articles ?? [], locale).sli
     gap: 1.75rem;
   }
 
-  .dr-overview-intro {
-    margin: 0;
+  .dr-overview-search {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.78rem 1rem;
+    border-radius: var(--site-radius-lg);
+    border: 1px solid var(--site-line-strong);
+    background: color-mix(in srgb, var(--site-bg-panel-strong) 82%, transparent);
+    color: var(--sl-color-gray-2);
+    font: inherit;
+    font-size: 0.92rem;
+    cursor: pointer;
+    text-align: left;
+    transition:
+      border-color 0.2s var(--site-ease),
+      background-color 0.2s var(--site-ease),
+      box-shadow 0.2s var(--site-ease);
+  }
+
+  .dr-overview-search:hover {
+    border-color: color-mix(in srgb, var(--sl-color-accent) 42%, var(--site-line));
+    background: var(--site-bg-panel-strong);
+    color: var(--sl-color-white);
+    box-shadow: var(--site-shadow);
+  }
+
+  .dr-overview-search__left,
+  .dr-overview-search__right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .dr-overview-search__left span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dr-overview-search__stats {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .dr-overview-search kbd {
+    flex-shrink: 0;
+    padding: 0.14rem 0.42rem;
+    border-radius: var(--site-radius-sm);
+    border: 1px solid var(--site-line);
+    background: color-mix(in srgb, var(--sl-color-gray-5) 55%, transparent);
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-2xs);
+    color: var(--sl-color-gray-2);
+  }
+
+  .dr-overview-section__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .dr-overview-section__head h2 {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: 1.15rem;
+    color: var(--sl-color-white);
+  }
+
+  .dr-overview-more {
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
   }
 
   .dr-overview-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 0.9rem;
   }
 
   .dr-overview-card {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
+    gap: 0.65rem;
     padding: 1rem 1.15rem;
     border-radius: var(--site-radius-lg);
     border: 1px solid var(--site-line);
-    background: color-mix(in srgb, var(--site-bg-panel-strong) 75%, transparent);
-    text-decoration: none;
+    background: color-mix(in srgb, var(--site-bg-panel-strong) 72%, transparent);
     transition:
       border-color 0.2s var(--site-ease),
-      transform 0.2s var(--site-ease);
+      background-color 0.2s var(--site-ease);
   }
 
   .dr-overview-card:hover {
     border-color: color-mix(in srgb, var(--sl-color-accent) 35%, var(--site-line));
-    transform: translateY(-2px);
+    background: var(--site-bg-panel-strong);
   }
 
-  .dr-overview-card__top {
+  .dr-overview-card__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    text-decoration: none;
     color: var(--sl-color-white);
   }
 
-  .dr-overview-card__top span {
+  .dr-overview-card__head strong {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .dr-overview-card__count {
+    flex-shrink: 0;
     font-size: var(--sl-text-xs);
     color: var(--sl-color-accent);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
-  .dr-overview-card p {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--sl-color-gray-2);
-  }
-
-  .dr-overview-list span {
-    font-size: 0.82rem;
+  .dr-overview-card__empty {
+    margin: 0 !important;
+    font-size: 0.84rem;
     color: var(--sl-color-gray-3);
+  }
+
+  .dr-overview-card__recent {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0.55rem 0 0 !important;
+    border-top: 1px solid var(--site-line);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .dr-overview-card__recent li {
+    margin: 0 !important;
+  }
+
+  .dr-overview-card__recent a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+    transition: color 0.16s var(--site-ease);
+  }
+
+  .dr-overview-card__recent a:hover {
+    color: var(--site-link);
+  }
+
+  .dr-overview-card__recent a span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dr-overview-card__recent time {
+    flex-shrink: 0;
+    font-family: var(--sl-font-mono);
+    font-size: 0.74rem;
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dr-overview-list {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .dr-overview-list li {
+    margin: 0 !important;
+  }
+
+  .dr-overview-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--site-radius);
+    border: 1px solid var(--site-line);
+    background: color-mix(in srgb, var(--site-bg-panel-strong) 58%, transparent);
+    text-decoration: none;
+    transition:
+      border-color 0.18s var(--site-ease),
+      background-color 0.18s var(--site-ease),
+      transform 0.18s var(--site-ease);
+  }
+
+  .dr-overview-row:hover {
+    border-color: color-mix(in srgb, var(--sl-color-accent) 34%, var(--site-line));
+    background: var(--site-bg-panel-strong);
+    transform: translateX(2px);
+  }
+
+  .dr-overview-row__title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dr-overview-row__date {
+    flex-shrink: 0;
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-3);
+    font-variant-numeric: tabular-nums;
   }
 
   @media (max-width: 720px) {
     .dr-overview-grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dr-overview-search__stats,
+    .dr-overview-search kbd {
+      display: none;
     }
   }
 </style>

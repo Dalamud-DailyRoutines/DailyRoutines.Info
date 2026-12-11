@@ -22,14 +22,12 @@ const locale = 'root';
 const { category, siteData } = Astro.props;
 const copy = SITE_COPY[locale];
 const categoryTitle = getLocalizedText(category.titles, locale);
-const categoryDesc = getLocalizedText(category.descriptions, locale);
 const currentPath = buildCategoryLink(locale, category.slug);
 ---
 
 <DocsLayout
   locale={locale}
   title={categoryTitle}
-  description={categoryDesc}
   currentPath={currentPath}
   categories={siteData.categories}
   activeCategorySlug={category.slug}
