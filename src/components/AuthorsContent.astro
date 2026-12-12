@@ -1,4 +1,5 @@
 ---
+import AuthorAvatar from './AuthorAvatar.astro';
 import {
   AUTHORS_COUNT,
   AUTHORS_LIST,
@@ -98,16 +99,7 @@ function getSupportLabel(platform: SupportPlatform | null): string {
       >
         <div class="dr-author-card__head">
           <div class="dr-author-avatar">
-            <img
-              src={author.avatarUrl}
-              alt={author.name}
-              width="48"
-              height="48"
-              loading="lazy"
-              decoding="async"
-              onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
-            />
-            <span class="dr-author-avatar__fallback" style="display:none">{author.initials}</span>
+            <AuthorAvatar author={author} size={48} />
           </div>
           <div class="dr-author-meta">
             <h2 class="dr-author-name">{author.name}</h2>
@@ -428,21 +420,6 @@ function getSupportLabel(platform: SupportPlatform | null): string {
     background: color-mix(in srgb, var(--sl-color-accent) 14%, var(--site-bg-panel-solid));
     display: grid;
     place-items: center;
-  }
-
-  .dr-author-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .dr-author-avatar__fallback {
-    width: 100%;
-    height: 100%;
-    place-items: center;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--sl-color-accent);
   }
 
   .dr-author-meta {

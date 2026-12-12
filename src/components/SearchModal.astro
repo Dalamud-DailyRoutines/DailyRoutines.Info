@@ -216,7 +216,7 @@ const commandPayloads = [
   const cmdList = root?.querySelector<HTMLElement>('[data-cmd-list]');
   const docsSection = root?.querySelector<HTMLElement>('[data-cmd-docs-section]');
 
-  let pagefindInitialized = false;
+  let pagefindReady: Promise<void> | undefined;
   let pagefindInstance: { triggerSearch?: (query: string) => void } | null = null;
   let selectedIndex = 0;
 
@@ -375,11 +375,10 @@ const commandPayloads = [
   }
 
   async function initPagefind(): Promise<void> {
-    if (pagefindInitialized || root?.dataset.isDev === 'true') {
+    if (root?.dataset.isDev === 'true') {
       return;
     }
 
-    pagefindInitialized = true;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = '/pagefind/pagefind-ui.css';
@@ -423,7 +422,10 @@ const commandPayloads = [
     }
 
     docsSection.hidden = false;
-    void initPagefind().then(() => {
+    void pagefindReady?.then(() => {
+      if (!dialog?.open || cmdInput?.value.trim() !== trimmed) {
+        return;
+      }
       if (pagefindInstance?.triggerSearch) {
         pagefindInstance.triggerSearch(trimmed);
       } else {
@@ -447,6 +449,10 @@ const commandPayloads = [
     renderCommands('');
     syncDocsQuery('');
     dialog.showModal();
+    pagefindReady ??= initPagefind().catch((error) => {
+      pagefindReady = undefined;
+      console.error(error);
+    });
     window.setTimeout(() => {
       cmdInput?.focus();
     }, 30);

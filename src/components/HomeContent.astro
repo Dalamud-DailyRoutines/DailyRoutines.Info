@@ -1,5 +1,6 @@
 ---
 import { AUTHORS_COUNT, AUTHORS_LIST } from '../lib/authors';
+import AuthorAvatar from './AuthorAvatar.astro';
 import {
   buildArticleLink,
   buildAuthorsLink,
@@ -169,15 +170,7 @@ const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
       <span class="dr-avatar-stack" aria-hidden="true">
         {previewAuthors.map((author) => (
           <span class="dr-avatar-chip" title={author.name}>
-            <img
-              src={author.avatarUrl}
-              alt={author.name}
-              width="32"
-              height="32"
-              loading="lazy"
-              onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"
-            />
-            <span class="dr-avatar-fallback" style="display:none">{author.initials}</span>
+            <AuthorAvatar author={author} size={32} />
           </span>
         ))}
       </span>
@@ -699,18 +692,6 @@ const REPO_URL = 'https://plugins.atmoomen.top/pluginmaster.json';
 
   .dr-avatar-chip:first-child {
     margin-left: 0;
-  }
-
-  .dr-avatar-chip img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .dr-avatar-fallback {
-    width: 100%;
-    height: 100%;
-    place-items: center;
   }
 
   .dr-community-links {

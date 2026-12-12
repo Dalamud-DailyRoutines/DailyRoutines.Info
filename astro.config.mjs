@@ -8,6 +8,9 @@ import {
 export default defineConfig({
   site: 'https://info.atmoomen.top',
   trailingSlash: 'always',
+  build: {
+    inlineStylesheets: 'always'
+  },
   i18n: {
     defaultLocale: 'zh-cn',
     locales: ['zh-cn', 'ja', 'ko'],

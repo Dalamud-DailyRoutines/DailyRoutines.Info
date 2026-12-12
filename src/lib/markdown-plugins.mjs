@@ -349,8 +349,12 @@ function enhanceRawVideoTags(html) {
       });
     }
 
+    if (!/\sloading\s*=/i.test(attrs)) {
+      attrs += ' loading="lazy"';
+    }
+
     if (!/\bpreload\s*=/i.test(attrs)) {
-      attrs += ' preload="metadata"';
+      attrs += ' preload="none"';
     }
 
     if (!/\bplaysinline\b/i.test(attrs)) {
@@ -408,7 +412,8 @@ export function rehypeRichMedia() {
               delete props.style;
             }
           }
-          if (!props.preload) props.preload = 'metadata';
+          if (!props.loading) props.loading = 'lazy';
+          if (!props.preload) props.preload = 'none';
           if (props.playsInline === undefined && props.playsinline === undefined) {
             props.playsinline = true;
           }

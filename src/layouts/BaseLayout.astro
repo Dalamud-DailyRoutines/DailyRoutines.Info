@@ -2,7 +2,6 @@
 import Header from '../components/Header.astro';
 import { getLocaleConfig, SITE_COPY, type SiteLocale } from '../lib/i18n';
 import '../styles/global.css';
-import '../styles/article.css';
 
 export type SiteProduct = 'dr' | 'soil' | 'docs';
 
@@ -31,6 +30,7 @@ const copy = SITE_COPY[locale];
 const brandTitle = product === 'soil' ? 'XIVLauncherCN (Soil)' : copy.title;
 const pageTitle = title ? `${title} | ${brandTitle}` : brandTitle;
 const pageDescription = description || copy.description;
+const isHome = currentPath === '/' || currentPath === '/ja/' || currentPath === '/ko/';
 ---
 
 <!doctype html>
@@ -40,9 +40,10 @@ const pageDescription = description || copy.description;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
-    <link rel="icon" href="/favicon.ico" />
     <link rel="icon" type="image/webp" href="/assets/home/dr-128.webp" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+    {isHome && <link rel="preload" as="fetch" href="/api/dr/meta" crossorigin="anonymous" />}
+    {product === 'soil' && <link rel="preload" as="fetch" href="/api/soil/latest" crossorigin="anonymous" />}
     <script is:inline>
       (() => {
         try {

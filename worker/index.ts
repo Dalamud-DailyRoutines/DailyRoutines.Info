@@ -230,7 +230,7 @@ async function handleSoilDownload(method: string): Promise<Response> {
   }
 }
 
-async function handleAvatarProxy(username: string): Promise<Response> {
+async function handleAvatarProxy(username: string, size: 96 | 160): Promise<Response> {
   if (!/^[a-zA-Z0-9-]{1,39}$/.test(username)) {
     return jsonResponse({ error: 'Not Found' }, 404);
   }
@@ -240,7 +240,7 @@ async function handleAvatarProxy(username: string): Promise<Response> {
   }
 
   try {
-    const upstream = await fetch(`https://avatars.githubusercontent.com/${encodeURIComponent(username)}?s=160`, {
+    const upstream = await fetch(`https://avatars.githubusercontent.com/${encodeURIComponent(username)}?s=${size}`, {
       redirect: 'follow',
       headers: {
         'User-Agent': WORKER_USER_AGENT
@@ -312,7 +312,7 @@ export default {
 
       if (url.pathname.startsWith('/api/avatar/')) {
         const username = url.pathname.slice('/api/avatar/'.length).replace(/\/+$/, '');
-        return handleAvatarProxy(username);
+        return handleAvatarProxy(username, url.searchParams.get('s') === '96' ? 96 : 160);
       }
 
       return jsonResponse({ error: 'Not Found' }, 404);
