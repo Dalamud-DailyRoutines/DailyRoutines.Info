@@ -1,3 +1,4 @@
+import { unified } from '@astrojs/markdown-remark';
 import { defineConfig } from 'astro/config';
 import {
   rehypeRichMedia,
@@ -19,8 +20,10 @@ export default defineConfig({
     }
   },
   markdown: {
-    remarkPlugins: [remarkCustomMediaBlocks, remarkGithubAlerts],
-    rehypePlugins: [rehypeRichMedia],
+    processor: unified({
+      remarkPlugins: [remarkCustomMediaBlocks, remarkGithubAlerts],
+      rehypePlugins: [rehypeRichMedia]
+    }),
     shikiConfig: {
       themes: {
         light: 'github-light',
